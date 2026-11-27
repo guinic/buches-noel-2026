@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Bûches de Noël 2026 : commande</title>
-  <meta name="description" content="Commandez vos bûches de Noël Passion, Intense ou Douceur, en format 4 ou 8 personnes. Retrait le 24 décembre à Liège (Belle-Île).">
+  <title>Les bûches de Manon : Noël 2026</title>
+  <meta name="description" content="Commande tes bûches de Noël faites maison par Manon : Passion, Intense ou Douceur, en format 4 ou 8 personnes.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#794436">
@@ -18,8 +18,8 @@
 
   <header class="entete">
     <div class="entete__contenu">
-      <h1 class="entete__titre">Bûches de Noël 2026</h1>
-      <p class="entete__intro">Trois bûches de pâtissier, en format 4 ou 8&nbsp;personnes. Les commandes sont ouvertes jusqu’au samedi 12&nbsp;décembre.</p>
+      <h1 class="entete__titre">Les bûches de Manon</h1>
+      <p class="entete__intro">Pour Noël 2026, Manon prépare trois bûches maison, en format 4 ou 8&nbsp;personnes. Tu peux commander jusqu’au samedi 12&nbsp;décembre.</p>
       <dl class="infos">
         <div class="infos__item">
           <dt>Retrait</dt>
@@ -45,13 +45,13 @@
       <div class="message" id="message-global" role="alert" hidden></div>
 
       <section class="etape" id="buches" aria-labelledby="titre-buches">
-        <h2 class="etape__titre" id="titre-buches">Choisissez vos bûches</h2>
+        <h2 class="etape__titre" id="titre-buches">Choisis tes bûches</h2>
         <div id="liste-buches"></div>
       </section>
 
       <form class="formulaire" id="formulaire" novalidate>
         <section class="etape" id="coordonnees" aria-labelledby="titre-coordonnees">
-          <h2 class="etape__titre" id="titre-coordonnees">Vos coordonnées</h2>
+          <h2 class="etape__titre" id="titre-coordonnees">Tes coordonnées</h2>
           <div class="grille-champs">
             <div class="champ champ--large">
               <label for="champ-nom">Nom et prénom</label>
@@ -66,13 +66,13 @@
             <div class="champ">
               <label for="champ-email">E-mail</label>
               <input id="champ-email" name="email" type="email" autocomplete="email" maxlength="150" required aria-describedby="aide-email erreur-email">
-              <p class="champ__aide" id="aide-email">Pour recevoir le récapitulatif de votre commande.</p>
+              <p class="champ__aide" id="aide-email">Pour recevoir le récapitulatif de ta commande.</p>
               <p class="champ__erreur" id="erreur-email" hidden></p>
             </div>
             <div class="champ champ--large">
               <label for="champ-remarque">Remarque <span class="facultatif">(facultatif)</span></label>
               <textarea id="champ-remarque" name="remarque" rows="3" maxlength="500" aria-describedby="aide-remarque erreur-remarque"></textarea>
-              <p class="champ__aide" id="aide-remarque">Une allergie, un message à transmettre…</p>
+              <p class="champ__aide" id="aide-remarque">Une allergie, un petit mot pour Manon…</p>
               <p class="champ__erreur" id="erreur-remarque" hidden></p>
             </div>
           </div>
@@ -87,7 +87,7 @@
           </div>
 
           <fieldset class="choix" id="retrait-choix" hidden>
-            <legend>Où et quand souhaitez-vous recevoir vos bûches&nbsp;?</legend>
+            <legend>Où et quand veux-tu récupérer tes bûches&nbsp;?</legend>
             <label class="option">
               <input type="radio" name="retrait" value="standard" checked>
               <span class="option__titre">Le jeudi 24 décembre à Liège (Belle-Île)</span>
@@ -96,7 +96,7 @@
             <label class="option">
               <input type="radio" name="retrait" value="autre">
               <span class="option__titre">Une autre date ou un autre lieu</span>
-              <span class="option__detail">Sur demande&nbsp;: nous vous recontacterons pour confirmer.</span>
+              <span class="option__detail">Sur demande&nbsp;: Manon te recontacte pour confirmer.</span>
             </label>
             <p class="champ__erreur" id="erreur-retrait" hidden></p>
 
@@ -131,7 +131,7 @@
             <label class="option">
               <input type="radio" name="paiement" value="retrait">
               <span class="option__titre">Au retrait</span>
-              <span class="option__detail">Vous réglez en récupérant vos bûches.</span>
+              <span class="option__detail">Tu paies en récupérant tes bûches.</span>
             </label>
             <label class="option">
               <input type="radio" name="paiement" value="virement">
@@ -151,14 +151,14 @@
           <div class="recap recap--formulaire" data-recap></div>
           <p class="message message--erreur" id="erreur-envoi" role="alert" hidden></p>
           <button class="bouton" type="submit" id="bouton-envoyer">Envoyer ma commande</button>
-          <p class="envoi__note" id="envoi-note">Vous recevrez un récapitulatif par e-mail.</p>
+          <p class="envoi__note" id="envoi-note">Tu recevras un récapitulatif par e-mail.</p>
 
           <div class="zone-annuler" id="zone-annuler" hidden>
-            <h2 class="zone-annuler__titre">Vous ne souhaitez plus cette commande&nbsp;?</h2>
+            <h2 class="zone-annuler__titre">Tu ne veux plus de cette commande&nbsp;?</h2>
             <button class="bouton bouton--contour" type="button" id="bouton-annuler">Annuler ma commande</button>
             <div class="annulation" id="annulation" role="group" aria-labelledby="titre-annulation" hidden>
               <h3 class="annulation__titre" id="titre-annulation" tabindex="-1">Annuler la commande <span class="numero" data-numero></span>&nbsp;?</h3>
-              <p>Elle sera définitivement annulée et vous recevrez un e-mail de confirmation. Pour commander à nouveau, il faudra repasser une commande, selon le stock disponible.</p>
+              <p>Elle sera définitivement annulée et tu recevras un e-mail de confirmation. Pour commander à nouveau, il faudra repasser une commande, selon le stock disponible.</p>
               <p class="message message--erreur" id="erreur-annulation" role="alert" hidden></p>
               <div class="annulation__actions">
                 <button class="bouton bouton--danger" type="button" id="annulation-oui">Oui, annuler la commande</button>
@@ -172,7 +172,7 @@
 
     <aside class="page__cote" aria-labelledby="titre-recap">
       <div class="recap recap--cote">
-        <h2 class="recap__titre" id="titre-recap">Votre commande</h2>
+        <h2 class="recap__titre" id="titre-recap">Ta commande</h2>
         <div data-recap></div>
       </div>
     </aside>
@@ -186,7 +186,7 @@
   </div>
 
   <footer class="pied">
-    <p>Vos informations servent uniquement à préparer votre commande. Elles ne sont ni publiées ni partagées.</p>
+    <p>Tes informations servent uniquement à préparer ta commande. Elles ne sont ni publiées ni partagées.</p>
     <p id="pied-contact" hidden></p>
   </footer>
 

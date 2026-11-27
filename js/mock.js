@@ -54,7 +54,7 @@ export async function envoyerCommande(data) {
       ok: false,
       code: 'STOCK',
       message:
-        'Désolé, une partie de votre sélection vient d’être commandée par quelqu’un d’autre. Les quantités ont été ajustées au stock disponible : vérifiez votre commande et renvoyez-la.',
+        'Désolé, une partie de ta sélection vient d’être commandée par quelqu’un d’autre. Les quantités ont été ajustées au stock disponible : vérifie ta commande et renvoie-la.',
       restant: { ...restant },
     };
   }
@@ -114,7 +114,7 @@ export async function chargerCommande(jeton) {
     ferme: {},
   };
   if (!(jeton in scenarios)) {
-    return { ok: false, code: 'INTROUVABLE', message: 'Ce lien de modification n’est pas valide. Vérifiez qu’il est complet, ou contactez-nous.' };
+    return { ok: false, code: 'INTROUVABLE', message: 'Ce lien de modification n’est pas valide. Vérifie qu’il est complet, ou contacte Manon.' };
   }
   const commande = { ...COMMANDE_DEMO, ...scenarios[jeton] };
   const reponse = { ...etat(), commande };

@@ -36,6 +36,8 @@ var COL = { date: 0, numero: 1, nom: 2, telephone: 3, email: 4, quantites: 5, to
   modifieeLe: 21, jeton: 22 };
 
 var ADRESSE_SITE_DEFAUT = 'https://guinic.github.io/buches-noel-2026/';
+var PRENOM = 'Manon'; // celle qui fait les bûches : cité dans les messages et les e-mails
+var NOM_PAR_DEFAUT = 'Les bûches de Manon';
 
 var STATUTS = { confirmee: 'Confirmée', aConfirmer: 'À confirmer', annulee: 'Annulée' };
 var LIBELLE_RETRAIT = { standard: 'Le 24/12 à Belle-Île', autre: 'Autre date / lieu' };
@@ -137,7 +139,7 @@ function validerCommande(data, params, maintenant) {
     return connus[id] && typeof q === 'number' && Number.isInteger(q) && q >= 0 && q <= (Number(params.stock[id]) || 0);
   });
   if (!quantitesValides) {
-    return { ok: false, code: 'INVALIDE', message: 'La sélection de bûches est invalide. Rechargez la page et réessayez.' };
+    return { ok: false, code: 'INVALIDE', message: 'La sélection de bûches est invalide. Recharge la page et réessaie.' };
   }
   var quantites = {};
   var lignes = [];
@@ -154,7 +156,7 @@ function validerCommande(data, params, maintenant) {
     }
   });
   if (totalBuches < 1) {
-    return { ok: false, code: 'INVALIDE', message: 'Choisissez au moins une bûche.' };
+    return { ok: false, code: 'INVALIDE', message: 'Choisis au moins une bûche.' };
   }
 
   // Coordonnées
@@ -163,13 +165,13 @@ function validerCommande(data, params, maintenant) {
   var telephone = texte_(data.telephone);
   var email = texte_(data.email);
   var remarque = texte_(data.remarque);
-  if (nom.length < 2 || nom.length > LIMITES.nom) champs.nom = 'Indiquez votre nom et prénom.';
+  if (nom.length < 2 || nom.length > LIMITES.nom) champs.nom = 'Indique ton nom et prénom.';
   var chiffres = telephone.replace(/\D/g, '');
   if (!/^[0-9+\s/.()\-]+$/.test(telephone) || chiffres.length < 9 || chiffres.length > 15 || telephone.length > LIMITES.telephone) {
-    champs.telephone = 'Indiquez un numéro de téléphone valide.';
+    champs.telephone = 'Indique un numéro de téléphone valide.';
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > LIMITES.email) {
-    champs.email = 'Indiquez une adresse e-mail valide.';
+    champs.email = 'Indique une adresse e-mail valide.';
   }
   if (remarque.length > LIMITES.texte) champs.remarque = 'La remarque est trop longue (500 caractères maximum).';
 
@@ -187,16 +189,16 @@ function validerCommande(data, params, maintenant) {
       precisions = texte_(data.precisions);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateSouhaitee) || dateSouhaitee < params.dateMin || dateSouhaitee > params.dateMax) {
         champs.dateSouhaitee =
-          'Choisissez une date entre le ' + formaterDateFr(params.dateMin) + ' et le ' + formaterDateFr(params.dateMax) + '.';
+          'Choisis une date entre le ' + formaterDateFr(params.dateMin) + ' et le ' + formaterDateFr(params.dateMax) + '.';
       }
-      if (lieuSouhaite.length < 3 || lieuSouhaite.length > LIMITES.lieu) champs.lieuSouhaite = 'Indiquez le lieu ou l\'adresse souhaité.';
+      if (lieuSouhaite.length < 3 || lieuSouhaite.length > LIMITES.lieu) champs.lieuSouhaite = 'Indique le lieu ou l\'adresse souhaité.';
       if (precisions.length > LIMITES.texte) champs.precisions = 'Les précisions sont trop longues (500 caractères maximum).';
     }
   }
 
   // Paiement
   var paiement = data.paiement;
-  if (paiement !== 'retrait' && paiement !== 'virement') champs.paiement = 'Choisissez un mode de paiement.';
+  if (paiement !== 'retrait' && paiement !== 'virement') champs.paiement = 'Choisis un mode de paiement.';
 
   if (Object.keys(champs).length) {
     return { ok: false, code: 'INVALIDE', message: 'Merci de corriger les champs indiqués.', champs: champs };
@@ -252,6 +254,13 @@ function ligneTableur(c, numero, date, jeton) {
 }
 
 /* ---------- Modification et annulation par le client ---------- */
+
+/** 'a@b.be, c@d.com; e@f.org' → ['a@b.be', 'c@d.com', 'e@f.org'] (les adresses invalides sont ignorées). */
+function listeEmails(texte) {
+  return String(texte == null ? '' : texte)
+    .split(/[\s,;]+/)
+    .filter(function (e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); });
+}
 
 function jetonValide(jeton) {
   return typeof jeton === 'string' && /^[a-f0-9]{64}$/.test(jeton);
@@ -348,7 +357,7 @@ var STYLE_EMAIL = 'font-family:Georgia,serif;color:#2B1D16;max-width:560px;margi
 function enteteEmail_(params, titre) {
   return (
     '<p style="color:#794436;letter-spacing:.08em;text-transform:uppercase;font-size:12px;margin:0">' +
-    echapper(params.nomPatisserie || 'Bûches de Noël') + '</p>' +
+    echapper(params.nomPatisserie || NOM_PAR_DEFAUT) + '</p>' +
     '<h1 style="font-weight:normal;font-size:24px;margin:4px 0 16px">' + titre + '</h1>'
   );
 }
@@ -383,7 +392,7 @@ function emailClientHtml(c, numero, params, options) {
     c.retrait === 'autre'
       ? '<p><strong>Retrait / livraison demandé :</strong> le ' + echapper(formaterDateFr(c.dateSouhaitee)) + ', à : ' +
         echapper(c.lieuSouhaite) + (c.precisions ? '<br>Précisions : ' + echapper(c.precisions) : '') +
-        '</p><p>Nous vous recontacterons pour confirmer la date et le lieu.</p>'
+        '</p><p>' + PRENOM + ' te recontactera pour confirmer la date et le lieu.</p>'
       : '<p><strong>Retrait :</strong> ' + echapper(TEXTE_RETRAIT_STANDARD) + '</p>';
 
   var paiement;
@@ -395,7 +404,7 @@ function emailClientHtml(c, numero, params, options) {
       'Montant : ' + formatEuro(c.total) + '<br>' +
       'Communication : Bûches ' + echapper(numero) + '</p>' +
       (c.statut === STATUTS.aConfirmer
-        ? '<p>Merci d\'attendre notre confirmation de date et de lieu avant d\'effectuer le virement.</p>'
+        ? '<p>Merci d\'attendre la confirmation de ' + PRENOM + ' pour la date et le lieu avant de faire le virement.</p>'
         : '');
   } else {
     paiement = '<p><strong>Paiement :</strong> à régler au retrait.</p>';
@@ -410,17 +419,17 @@ function emailClientHtml(c, numero, params, options) {
 
   return (
     '<div style="' + STYLE_EMAIL + '">' +
-    enteteEmail_(params, modifiee ? 'Votre commande a été modifiée' : 'Merci pour votre commande&nbsp;!') +
+    enteteEmail_(params, modifiee ? 'Ta commande a été modifiée' : 'Merci pour ta commande&nbsp;!') +
     '<p>Bonjour ' + echapper(c.nom) + ',</p>' +
     (modifiee
-      ? '<p>Les modifications de votre commande <strong>' + echapper(numero) + '</strong> sont enregistrées. Voici le nouveau récapitulatif.</p>'
-      : '<p>Nous avons bien reçu votre commande <strong>' + echapper(numero) + '</strong>.</p>') +
+      ? '<p>Les modifications de ta commande <strong>' + echapper(numero) + '</strong> sont enregistrées. Voici le nouveau récapitulatif.</p>'
+      : '<p>Ta commande <strong>' + echapper(numero) + '</strong> est bien enregistrée. Merci&nbsp;!</p>') +
     tableauCommande_(c) +
     retrait +
     paiement +
-    (c.remarque ? '<p><strong>Votre remarque :</strong> ' + echapper(c.remarque) + '</p>' : '') +
+    (c.remarque ? '<p><strong>Ta remarque :</strong> ' + echapper(c.remarque) + '</p>' : '') +
     lien +
-    '<p style="color:#6b5a4e;font-size:14px">Pour toute question, répondez simplement à cet e-mail.</p>' +
+    '<p style="color:#6b5a4e;font-size:14px">Pour toute question, réponds simplement à cet e-mail.</p>' +
     '</div>'
   );
 }
@@ -428,11 +437,11 @@ function emailClientHtml(c, numero, params, options) {
 function emailAnnulationHtml(c, numero, params) {
   return (
     '<div style="' + STYLE_EMAIL + '">' +
-    enteteEmail_(params, 'Votre commande est annulée') +
+    enteteEmail_(params, 'Ta commande est annulée') +
     '<p>Bonjour ' + echapper(c.nom) + ',</p>' +
-    '<p>Votre commande <strong>' + echapper(numero) + '</strong> a bien été annulée.</p>' +
-    '<p>Si vous l\'aviez déjà réglée par virement, nous reviendrons vers vous pour le remboursement.</p>' +
-    '<p style="color:#6b5a4e;font-size:14px">Pour toute question, répondez simplement à cet e-mail.</p>' +
+    '<p>Ta commande <strong>' + echapper(numero) + '</strong> a bien été annulée.</p>' +
+    '<p>Si tu l\'avais déjà réglée par virement, ' + PRENOM + ' reviendra vers toi pour le remboursement.</p>' +
+    '<p style="color:#6b5a4e;font-size:14px">Pour toute question, réponds simplement à cet e-mail.</p>' +
     '</div>'
   );
 }
@@ -463,14 +472,14 @@ function emailNotificationHtml(c, numero, options) {
 /* Point d'entrée web                                                  */
 /* ------------------------------------------------------------------ */
 
-var MESSAGE_LIEN_INVALIDE = 'Ce lien de modification n\'est pas valide. Vérifiez qu\'il est complet, ou contactez-nous.';
+var MESSAGE_LIEN_INVALIDE = 'Ce lien de modification n\'est pas valide. Vérifie qu\'il est complet, ou contacte ' + PRENOM + '.';
 var MESSAGE_STOCK =
-  'Désolé, une partie de votre sélection vient d\'être commandée par quelqu\'un d\'autre. ' +
-  'Les quantités ont été ajustées au stock disponible : vérifiez votre commande et renvoyez-la.';
+  'Désolé, une partie de ta sélection vient d\'être commandée par quelqu\'un d\'autre. ' +
+  'Les quantités ont été ajustées au stock disponible : vérifie ta commande et renvoie-la.';
 var REPONSE_OCCUPE = {
   ok: false,
   code: 'ERREUR',
-  message: 'Beaucoup de demandes arrivent en même temps. Rien n\'a été enregistré : réessayez dans un instant.',
+  message: 'Beaucoup de demandes arrivent en même temps. Rien n\'a été enregistré : réessaie dans un instant.',
 };
 
 function doGet(e) {
@@ -510,8 +519,8 @@ function doPost(e) {
       ok: false,
       code: 'ERREUR',
       message: data.action
-        ? 'Une erreur est survenue : rien n\'a été modifié. Réessayez dans un instant.'
-        : 'Une erreur est survenue. Votre commande n\'a pas été enregistrée.',
+        ? 'Une erreur est survenue : rien n\'a été modifié. Réessaie dans un instant.'
+        : 'Une erreur est survenue. Ta commande n\'a pas été enregistrée.',
     });
   }
 }
@@ -720,19 +729,23 @@ function prochaineLigne_(feuille) {
   return 2;
 }
 
+/** Plus grand numéro (B-xxx) encore présent dans l'onglet Commandes, ou 0. */
+function plusGrandNumero_() {
+  var feuille = feuille_(ONGLETS.commandes);
+  var derniereLigne = feuille.getLastRow();
+  var max = 0;
+  if (derniereLigne >= 2) {
+    feuille.getRange(2, 2, derniereLigne - 1, 1).getValues().forEach(function (l) {
+      var m = /B-(\d+)/.exec(String(l[0]));
+      if (m) max = Math.max(max, Number(m[1]));
+    });
+  }
+  return max;
+}
+
 function prochainNumero_() {
   var props = PropertiesService.getScriptProperties();
-  var dernier = Number(props.getProperty('dernierNumero')) || 0;
-  if (!dernier) {
-    var feuille = feuille_(ONGLETS.commandes);
-    var derniereLigne = feuille.getLastRow();
-    if (derniereLigne >= 2) {
-      feuille.getRange(2, 2, derniereLigne - 1, 1).getValues().forEach(function (l) {
-        var m = /B-(\d+)/.exec(String(l[0]));
-        if (m) dernier = Math.max(dernier, Number(m[1]));
-      });
-    }
-  }
+  var dernier = Number(props.getProperty('dernierNumero')) || plusGrandNumero_();
   dernier += 1;
   props.setProperty('dernierNumero', String(dernier));
   return dernier;
@@ -776,24 +789,34 @@ function lireParametres_() {
     seuilAutre: Math.floor(nombre('seuil_autre')),
     dateMin: formaterDateIso_(date('date_autre_min')),
     dateMax: formaterDateIso_(date('date_autre_max')),
-    nomPatisserie: String(brut.nom_patisserie || 'Bûches de Noël'),
+    nomPatisserie: String(brut.nom_patisserie || NOM_PAR_DEFAUT),
     iban: String(brut.iban || ''),
     beneficiaire: String(brut.beneficiaire || ''),
     notifier: /^(oui|yes|vrai|true|1)$/i.test(String(brut.notifier).trim()),
     adresseSite: /^https:\/\//.test(adresseSite) ? adresseSite : ADRESSE_SITE_DEFAUT,
+    emailsNotification: listeEmails(brut.emails_notification),
+    emailReponse: listeEmails(brut.email_reponse)[0] || '',
   };
+}
+
+/** Options communes des e-mails envoyés au client (nom d'expéditeur, adresse de réponse). */
+function optionsEmailClient_(params, options) {
+  options.name = params.nomPatisserie;
+  if (params.emailReponse) options.replyTo = params.emailReponse;
+  return options;
 }
 
 /** E-mail au client (nouvelle commande ou modification) puis notification au pâtissier. */
 function envoyerEmails_(c, numero, params, type, jeton, paye) {
   var lien = jeton ? lienModification(params.adresseSite, jeton) : '';
   try {
-    MailApp.sendEmail({
-      to: c.email,
-      subject: (type === 'modifiee' ? 'Votre commande de bûches modifiée ' : 'Votre commande de bûches ') + numero,
-      htmlBody: emailClientHtml(c, numero, params, { type: type, lien: lien }),
-      name: params.nomPatisserie,
-    });
+    MailApp.sendEmail(
+      optionsEmailClient_(params, {
+        to: c.email,
+        subject: (type === 'modifiee' ? 'Ta commande de bûches modifiée ' : 'Ta commande de bûches ') + numero,
+        htmlBody: emailClientHtml(c, numero, params, { type: type, lien: lien }),
+      }),
+    );
   } catch (err) {
     console.error('E-mail client non envoyé', err);
   }
@@ -802,12 +825,13 @@ function envoyerEmails_(c, numero, params, type, jeton, paye) {
 
 function envoyerEmailsAnnulation_(c, numero, params) {
   try {
-    MailApp.sendEmail({
-      to: c.email,
-      subject: 'Votre commande de bûches ' + numero + ' est annulée',
-      htmlBody: emailAnnulationHtml(c, numero, params),
-      name: params.nomPatisserie,
-    });
+    MailApp.sendEmail(
+      optionsEmailClient_(params, {
+        to: c.email,
+        subject: 'Ta commande de bûches ' + numero + ' est annulée',
+        htmlBody: emailAnnulationHtml(c, numero, params),
+      }),
+    );
   } catch (err) {
     console.error('E-mail d\'annulation non envoyé', err);
   }
@@ -819,7 +843,7 @@ function notifier_(c, numero, params, type, paye) {
   var titres = { nouvelle: 'Nouvelle commande ', modifiee: 'Commande modifiée ', annulee: 'Commande annulée ' };
   try {
     MailApp.sendEmail({
-      to: Session.getEffectiveUser().getEmail(),
+      to: params.emailsNotification.length ? params.emailsNotification.join(',') : Session.getEffectiveUser().getEmail(),
       subject:
         titres[type] + numero + ' — ' + c.nom +
         (type !== 'annulee' && c.statut === STATUTS.aConfirmer ? ' (à confirmer)' : '') +
@@ -841,7 +865,31 @@ function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('Bûches')
     .addItem('Initialiser le tableur', 'initialiser')
+    .addItem('Remettre la numérotation à zéro', 'remettreNumerotation')
     .addToUi();
+}
+
+/**
+ * Recale le compteur des numéros de commande sur le plus grand numéro encore présent
+ * dans l'onglet Commandes (B-001 si l'onglet est vide), par exemple après avoir supprimé
+ * des commandes de test.
+ */
+function remettreNumerotation() {
+  var ui = SpreadsheetApp.getUi();
+  var max = plusGrandNumero_();
+  var prochain = formaterNumero(max + 1);
+  var reponse = ui.alert(
+    'Numérotation des commandes',
+    'La prochaine commande portera le numéro ' + prochain + '.' +
+      (max ? '\n(' + formaterNumero(max) + ' est le plus grand numéro encore présent dans l\'onglet Commandes.)' : '') +
+      '\n\nContinuer ?',
+    ui.ButtonSet.YES_NO,
+  );
+  if (reponse !== ui.Button.YES) return;
+  var props = PropertiesService.getScriptProperties();
+  if (max) props.setProperty('dernierNumero', String(max));
+  else props.deleteProperty('dernierNumero');
+  ui.alert('C\'est fait : la prochaine commande portera le numéro ' + prochain + '.');
 }
 
 function initialiser() {
@@ -907,19 +955,20 @@ function creerCommandes_(ss) {
   ]);
 }
 
-var PARAMETRE_ADRESSE_SITE = [
-  'adresse_site',
-  ADRESSE_SITE_DEFAUT,
-  'Adresse de la page de commande (lien « Modifier ou annuler » des e-mails)',
+// Réglages apparus après la première version : ajoutés aux Paramètres existants par « Initialiser ».
+var PARAMETRES_AJOUTES = [
+  ['adresse_site', ADRESSE_SITE_DEFAUT, 'Adresse de la page de commande (lien « Modifier ou annuler » des e-mails)'],
+  ['emails_notification', '', 'Qui reçoit les notifications de commande (plusieurs adresses séparées par des virgules ; vide = le compte du script)'],
+  ['email_reponse', '', 'Adresse qui reçoit les réponses des clients à leurs e-mails (vide = le compte du script)'],
 ];
 
 /** Ajoute aux Paramètres existants les réglages apparus depuis leur création. */
 function completerParametres_(ss) {
   var f = ss.getSheetByName(ONGLETS.parametres);
   var cles = f.getRange(1, 1, f.getLastRow(), 1).getValues().map(function (l) { return String(l[0]).trim(); });
-  if (cles.indexOf(PARAMETRE_ADRESSE_SITE[0]) === -1) {
-    f.getRange(f.getLastRow() + 1, 1, 1, 3).setValues([PARAMETRE_ADRESSE_SITE]);
-  }
+  PARAMETRES_AJOUTES.forEach(function (ligne) {
+    if (cles.indexOf(ligne[0]) === -1) f.getRange(f.getLastRow() + 1, 1, 1, 3).setValues([ligne]);
+  });
 }
 
 function creerParametres_(ss) {
@@ -937,12 +986,12 @@ function creerParametres_(ss) {
     ['seuil_autre', 4, 'Nombre de bûches à partir duquel on peut demander une autre date ou un autre lieu'],
     ['date_autre_min', new Date('2026-12-19T12:00:00+01:00'), 'Autre date : première date possible'],
     ['date_autre_max', new Date('2026-12-31T12:00:00+01:00'), 'Autre date : dernière date possible'],
-    ['nom_patisserie', 'Bûches de Noël', 'Nom affiché dans l\'e-mail de confirmation'],
+    ['nom_patisserie', NOM_PAR_DEFAUT, 'Nom affiché comme expéditeur et en tête des e-mails'],
     ['iban', 'À compléter', 'IBAN pour les virements'],
     ['beneficiaire', 'À compléter', 'Nom du bénéficiaire du virement'],
-    ['notifier', 'oui', 'Recevoir un e-mail à chaque nouvelle commande (oui / non)'],
-    PARAMETRE_ADRESSE_SITE,
+    ['notifier', 'oui', 'Envoyer une notification à chaque commande, modification ou annulation (oui / non)'],
   );
+  PARAMETRES_AJOUTES.forEach(function (ligne) { lignes.push(ligne); });
   f.getRange(1, 1, lignes.length, 3).setValues(lignes);
   f.getRange(1, 1, 1, 3).setFontWeight('bold').setBackground('#794436').setFontColor('#ffffff');
   f.getRange(2, 1, lignes.length - 1, 1).setFontColor('#8a7a6e');

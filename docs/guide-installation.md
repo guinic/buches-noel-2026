@@ -48,9 +48,12 @@ Dans l'onglet **Paramètres**, modifiez **uniquement la colonne « Valeur »** :
 | `cloture` | la date et l'heure de clôture (12/12/2026 23:59) |
 | `seuil_autre` | à partir de combien de bûches on peut demander une autre date ou un autre lieu (4) |
 | `date_autre_min` / `date_autre_max` | les dates possibles pour une autre date (19/12 → 31/12) |
-| `nom_patisserie` | le nom affiché comme expéditeur et en tête de l'e-mail |
+| `nom_patisserie` | le nom affiché comme expéditeur et en tête des e-mails (par exemple « Les bûches de Manon ») |
 | `iban` / `beneficiaire` | vos coordonnées bancaires pour les virements |
-| `notifier` | `oui` pour recevoir un e-mail à chaque commande |
+| `notifier` | `oui` pour envoyer une notification à chaque commande, modification ou annulation |
+| `emails_notification` | qui reçoit ces notifications : une ou plusieurs adresses séparées par des virgules. Vide = le compte Google du script |
+| `email_reponse` | l'adresse qui reçoit les réponses des clients à leurs e-mails. Vide = le compte Google du script |
+| `adresse_site` | l'adresse de la page en ligne, utilisée pour le lien « Modifier ou annuler » |
 
 Ces valeurs sont relues à chaque commande. Vous pouvez les changer à tout moment, **sans
 redéployer**.
@@ -116,10 +119,9 @@ ne vont que dans votre tableur.
      `oui`.
 3. Supprimez ensuite la ligne de test (clic droit sur le numéro de ligne → Supprimer la ligne).
    Le stock se libère tout seul.
-4. Pour que la première vraie commande porte le numéro **B-001**, remettez le compteur à zéro :
-   - dans Apps Script, ouvrez **Paramètres du projet** (roue dentée à gauche) ;
-   - descendez jusqu'à **Propriétés du script** ;
-   - supprimez `dernierNumero`.
+4. Pour que la première vraie commande porte le numéro **B-001**, utilisez le menu
+   **Bûches → Remettre la numérotation à zéro**, puis confirmez avec **Oui**. Le compteur repart
+   du plus grand numéro encore présent dans l'onglet Commandes, ou de B-001 si l'onglet est vide.
 
 ---
 
@@ -133,6 +135,23 @@ ne vont que dans votre tableur.
   mais pensez à corriger aussi la colonne **Total €**.
 - **Clôture** : après la date `cloture`, la page affiche « Les commandes sont closes » et le
   script refuse tout nouvel envoi.
+
+## Donner accès à quelqu'un d'autre
+
+1. Dans le tableur, cliquez sur **Partager** (en haut à droite).
+2. Saisissez l'adresse Gmail de la personne et choisissez le rôle **Éditeur**.
+3. Cliquez sur **Envoyer**.
+
+La personne peut alors tout voir et tout modifier : commandes, paramètres et menu **Bûches**.
+Le script continue de tourner avec votre compte, qui l'a déployé.
+
+Pour qu'elle reçoive aussi les e-mails, ajoutez son adresse dans les Paramètres :
+
+- dans `emails_notification`, pour recevoir les notifications. Mettez les deux adresses,
+  séparées par une virgule, si vous voulez les recevoir aussi ;
+- dans `email_reponse`, pour que les réponses des clients lui arrivent directement.
+
+Les e-mails partent toujours de votre Gmail, sous le nom choisi dans `nom_patisserie`.
 
 ## Modification et annulation par le client
 
@@ -164,9 +183,10 @@ L'URL reste la même, il n'y a rien à changer sur la page.
 
 ## Limites à connaître
 
-- **E-mails :** un compte Gmail gratuit peut envoyer environ **100 e-mails par jour**. Chaque
-  commande en envoie 2 (le client et vous). Si vous attendez plus de 50 commandes en une
-  journée, mettez `notifier` à `non`.
+- **E-mails :** un compte Gmail gratuit peut envoyer environ **100 e-mails par jour**, chaque
+  destinataire comptant pour un. Une commande coûte 1 e-mail au client, plus 1 par adresse de
+  `emails_notification`. Si vous attendez beaucoup de commandes en une journée, limitez les
+  destinataires ou mettez `notifier` à `non`.
 - **Fausses commandes :** l'adresse du script se trouve dans le code de la page. Quelqu'un de
   malveillant pourrait donc envoyer de fausses commandes. Elles sont toutes vérifiées (stock,
   champs, quantités), et il suffit de les passer en `Annulée` ou de supprimer la ligne pour

@@ -63,19 +63,19 @@ export function dateFr(iso) {
 export function erreursFormulaire(d, regles) {
   const e = {};
   const { totalBuches } = totaux(d.quantites, {});
-  if (totalBuches < 1) e.buches = 'Choisissez au moins une bûche.';
+  if (totalBuches < 1) e.buches = 'Choisis au moins une bûche.';
 
   const nom = (d.nom ?? '').trim();
-  if (nom.length < 2) e.nom = 'Indiquez votre nom et prénom.';
+  if (nom.length < 2) e.nom = 'Indique ton nom et prénom.';
 
   const tel = (d.telephone ?? '').trim();
   const chiffres = tel.replace(/\D/g, '');
   if (!/^[0-9+\s/.()-]+$/.test(tel) || chiffres.length < 9 || chiffres.length > 15) {
-    e.telephone = 'Indiquez un numéro de téléphone valide, par exemple 0470 12 34 56.';
+    e.telephone = 'Indique un numéro de téléphone valide, par exemple 0470 12 34 56.';
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test((d.email ?? '').trim())) {
-    e.email = 'Indiquez une adresse e-mail valide, par exemple nom@exemple.be.';
+    e.email = 'Indique une adresse e-mail valide, par exemple nom@exemple.be.';
   }
 
   if ((d.remarque ?? '').length > 500) e.remarque = 'La remarque est trop longue (500 caractères maximum).';
@@ -84,12 +84,12 @@ export function erreursFormulaire(d, regles) {
     const { min, max } = regles.datesAutre;
     const date = d.dateSouhaitee ?? '';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < min || date > max) {
-      e.dateSouhaitee = `Choisissez une date entre le ${dateFr(min)} et le ${dateFr(max)}.`;
+      e.dateSouhaitee = `Choisis une date entre le ${dateFr(min)} et le ${dateFr(max)}.`;
     }
-    if ((d.lieuSouhaite ?? '').trim().length < 3) e.lieuSouhaite = 'Indiquez le lieu ou l’adresse souhaité.';
+    if ((d.lieuSouhaite ?? '').trim().length < 3) e.lieuSouhaite = 'Indique le lieu ou l’adresse souhaité.';
     if ((d.precisions ?? '').length > 500) e.precisions = 'Les précisions sont trop longues (500 caractères maximum).';
   }
 
-  if (d.paiement !== 'retrait' && d.paiement !== 'virement') e.paiement = 'Choisissez un mode de paiement.';
+  if (d.paiement !== 'retrait' && d.paiement !== 'virement') e.paiement = 'Choisis un mode de paiement.';
   return e;
 }

@@ -61,7 +61,7 @@ function texteContact() {
   const morceaux = [];
   if (telephone) morceaux.push(`au <a href="tel:${esc(telephone.replace(/[^\d+]/g, ''))}">${esc(telephone)}</a>`);
   if (email) morceaux.push(`à <a href="mailto:${esc(email)}">${esc(email)}</a>`);
-  return `Une question&nbsp;? Contactez-nous ${morceaux.join(' ou ')}.`;
+  return `Une question&nbsp;? Contacte Manon ${morceaux.join(' ou ')}.`;
 }
 
 /* ---------- rendu des bûches ---------- */
@@ -219,7 +219,7 @@ function majRetrait() {
 
 function preparerRetrait() {
   $('#retrait-resume').textContent = `${CONFIG.retrait.resume}. ${CONFIG.retrait.conservation}`;
-  $('#retrait-indice').textContent = `À partir de ${seuil()} bûches, vous pourrez demander une autre date ou un autre lieu.`;
+  $('#retrait-indice').textContent = `À partir de ${seuil()} bûches, tu pourras demander une autre date ou un autre lieu.`;
   const dates = etat.serveur?.datesAutre;
   if (dates) {
     const champ = $('#champ-date');
@@ -329,7 +329,7 @@ async function envoyer(evenement) {
   const premier = afficherErreurs(erreurs);
   if (Object.keys(erreurs).length) {
     if (erreurs.buches) {
-      messageEnvoi('Choisissez au moins une bûche avant d’envoyer votre commande.');
+      messageEnvoi('Choisis au moins une bûche avant d’envoyer ta commande.');
       $('#buches').scrollIntoView({ block: 'start' });
       return;
     }
@@ -352,8 +352,8 @@ async function envoyer(evenement) {
     $('#bouton-envoyer').textContent = 'Réessayer l’envoi';
     messageEnvoi(
       etat.modification
-        ? 'Les modifications n’ont pas pu être envoyées. Vérifiez votre connexion et cliquez sur « Réessayer l’envoi ».'
-        : 'La commande n’a pas pu être envoyée. Vérifiez votre connexion et cliquez sur « Réessayer l’envoi ». ' +
+        ? 'Les modifications n’ont pas pu être envoyées. Vérifie ta connexion et clique sur « Réessayer l’envoi ».'
+        : 'La commande n’a pas pu être envoyée. Vérifie ta connexion et clique sur « Réessayer l’envoi ». ' +
             'Si elle était déjà partie, elle ne sera pas enregistrée deux fois.',
     );
     etat.envoiEnCours = false;
@@ -391,7 +391,7 @@ function traiterRefus(reponse) {
     const premier = afficherErreurs(reponse.champs);
     premier?.focus();
   }
-  messageEnvoi(esc(reponse.message || 'La commande n’a pas pu être enregistrée. Réessayez dans un instant.'));
+  messageEnvoi(esc(reponse.message || 'La commande n’a pas pu être enregistrée. Réessaie dans un instant.'));
 }
 
 /* ---------- confirmation ---------- */
@@ -403,8 +403,8 @@ function afficherConfirmation(r, donnees) {
 
   const retrait =
     r.retrait === 'autre'
-      ? `<p>Vous avez demandé le <strong>${esc(dateFr(r.dateSouhaitee))}</strong>, à&nbsp;: ${esc(r.lieuSouhaite)}.</p>
-         <p>Nous vous recontacterons pour confirmer la date et le lieu.</p>`
+      ? `<p>Tu as demandé le <strong>${esc(dateFr(r.dateSouhaitee))}</strong>, à&nbsp;: ${esc(r.lieuSouhaite)}.</p>
+         <p>Manon te recontactera pour confirmer la date et le lieu.</p>`
       : `<p>${esc(CONFIG.retrait.resume)}.</p><p>${esc(CONFIG.retrait.conservation)}</p>`;
 
   const paiement = r.virement
@@ -416,7 +416,7 @@ function afficherConfirmation(r, donnees) {
        </dl>
        ${
          r.statut === 'À confirmer'
-           ? '<p>Merci d’attendre notre confirmation de date et de lieu avant d’effectuer le virement.</p>'
+           ? '<p>Merci d’attendre la confirmation de Manon pour la date et le lieu avant de faire le virement.</p>'
            : ''
        }`
     : '<p>À régler au retrait.</p>';
@@ -425,11 +425,11 @@ function afficherConfirmation(r, donnees) {
   section.innerHTML = `
     <div class="confirmation__contenu">
       <h2 class="confirmation__titre" id="titre-confirmation">${
-        r.modification ? 'Vos modifications sont enregistrées' : 'Merci, votre commande est enregistrée'
+        r.modification ? 'Tes modifications sont enregistrées' : 'Merci, ta commande est enregistrée'
       }</h2>
       <p class="confirmation__numero">Commande <strong>${esc(r.numero)}</strong></p>
-      <p>Un récapitulatif a été envoyé à <strong>${esc(donnees.email)}</strong>. Pensez à vérifier vos courriers indésirables.</p>
-      <p>Vous pourrez encore la modifier ou l’annuler jusqu’au ${esc(dateHeureFr(etat.serveur.cloture))}, grâce au lien reçu par e-mail.</p>
+      <p>Un récapitulatif a été envoyé à <strong>${esc(donnees.email)}</strong>. Pense à vérifier tes courriers indésirables.</p>
+      <p>Tu pourras encore la modifier ou l’annuler jusqu’au ${esc(dateHeureFr(etat.serveur.cloture))}, grâce au lien reçu par e-mail.</p>
 
       <table class="confirmation__table">
         <caption class="visuellement-cache">Détail de la commande</caption>
@@ -462,11 +462,11 @@ function afficherAnnulation(numero) {
   const email = $('#champ-email').value;
   section.innerHTML = `
     <div class="confirmation__contenu">
-      <h2 class="confirmation__titre" id="titre-confirmation">Votre commande <span class="numero">${esc(numero)}</span> est annulée</h2>
+      <h2 class="confirmation__titre" id="titre-confirmation">Ta commande <span class="numero">${esc(numero)}</span> est annulée</h2>
       <p>Un e-mail de confirmation a été envoyé à <strong>${esc(email)}</strong>.</p>
       ${
         etat.modification?.paye
-          ? '<p>Comme elle était déjà réglée, nous reviendrons vers vous pour le remboursement.</p>'
+          ? '<p>Comme elle était déjà réglée, Manon reviendra vers toi pour le remboursement.</p>'
           : ''
       }
       <p class="confirmation__suite"><button type="button" class="bouton bouton--contour" data-nouvelle>Passer une nouvelle commande</button></p>
@@ -512,23 +512,23 @@ function preremplir(c) {
 function entrerEnModification(reponse) {
   const c = reponse.commande;
   etat.modification = { jeton: JETON_MODIFICATION, numero: c.numero, paye: c.paye };
-  document.title = `Modifier la commande ${c.numero} : Bûches de Noël 2026`;
+  document.title = `Modifier la commande ${c.numero} : les bûches de Manon`;
   preremplir(c);
 
   const bandeau = $('#bandeau-modification');
   bandeau.innerHTML = `
-    <p class="bandeau-modif__titre">Vous modifiez la commande ${esc(c.numero)}</p>
-    <p>Changez ce que vous souhaitez puis cliquez sur « Enregistrer les modifications » en bas de page.
-       Vous pouvez aussi annuler la commande. C’est possible jusqu’au ${esc(dateHeureFr(reponse.cloture))}.</p>
+    <p class="bandeau-modif__titre">Tu modifies la commande ${esc(c.numero)}</p>
+    <p>Change ce que tu veux puis clique sur « Enregistrer les modifications » en bas de page.
+       Tu peux aussi annuler la commande. C’est possible jusqu’au ${esc(dateHeureFr(reponse.cloture))}.</p>
     ${
       c.paye
-        ? '<p><strong>Cette commande est déjà réglée.</strong> Si le montant change ou si vous l’annulez, nous reviendrons vers vous pour le complément ou le remboursement.</p>'
+        ? '<p><strong>Cette commande est déjà réglée.</strong> Si le montant change ou si tu l’annules, Manon reviendra vers toi pour le complément ou le remboursement.</p>'
         : ''
     }`;
   bandeau.hidden = false;
 
   $('#bouton-envoyer').textContent = TEXTE_BOUTON();
-  $('#envoi-note').textContent = 'Vous recevrez un e-mail avec le nouveau récapitulatif.';
+  $('#envoi-note').textContent = 'Tu recevras un e-mail avec le nouveau récapitulatif.';
   $('[data-numero]').textContent = c.numero;
   $('#zone-annuler').hidden = false;
 }
@@ -561,9 +561,9 @@ async function confirmerAnnulation() {
       bloquer(esc(r.message));
       return;
     }
-    erreur.textContent = r.message || 'L’annulation n’a pas pu être enregistrée. Réessayez dans un instant.';
+    erreur.textContent = r.message || 'L’annulation n’a pas pu être enregistrée. Réessaie dans un instant.';
   } catch {
-    erreur.textContent = 'L’annulation n’a pas pu être envoyée. Vérifiez votre connexion et réessayez.';
+    erreur.textContent = 'L’annulation n’a pas pu être envoyée. Vérifie ta connexion et réessaie.';
   }
   erreur.hidden = false;
   oui.disabled = non.disabled = false;
@@ -574,8 +574,8 @@ async function confirmerAnnulation() {
 
 function appliquerFermeture() {
   document.body.classList.add('est-ferme');
-  $('.entete__intro').textContent = 'Trois bûches de pâtissier, en format 4 ou 8 personnes. Les commandes sont closes pour cette année.';
-  messageGlobal('Les commandes de bûches sont closes pour cette année. Merci pour votre intérêt&nbsp;!');
+  $('.entete__intro').textContent = 'Pour Noël 2026, Manon prépare trois bûches maison, en format 4 ou 8 personnes. Les commandes sont closes pour cette année.';
+  messageGlobal('Les commandes de bûches sont closes pour cette année. Merci&nbsp;!');
   majTousFormats();
   majBarreMobile();
 }
@@ -592,7 +592,7 @@ async function demarrer() {
 
   if (!etat.serveur.ok && etat.serveur.code === 'INTROUVABLE') {
     etat.serveur = null;
-    bloquer(esc('Ce lien de modification n’est pas valide. Vérifiez qu’il est complet, ou contactez-nous.'));
+    bloquer(esc('Ce lien de modification n’est pas valide. Vérifie qu’il est complet, ou contacte Manon.'));
     majRecap();
     return;
   }
@@ -601,7 +601,7 @@ async function demarrer() {
     document.body.classList.add('est-indisponible');
     const contact = texteContact();
     messageGlobal(
-      `Les disponibilités n’ont pas pu être chargées. Vérifiez votre connexion puis réessayez.${contact ? ` ${contact}` : ''}`,
+      `Les disponibilités n’ont pas pu être chargées. Vérifie ta connexion puis réessaie.${contact ? ` ${contact}` : ''}`,
       { bouton: 'Réessayer' },
     );
     etat.serveur = null;

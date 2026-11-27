@@ -226,7 +226,7 @@ test("emailClientHtml échappe le HTML et mentionne l'attente de confirmation", 
   assert.ok(html.includes('26/12/2026'));
   assert.ok(html.includes('BE00 1234'));
   assert.ok(html.includes('100,00'));
-  assert.match(html, /attendre notre confirmation/);
+  assert.match(html, /attendre la confirmation/);
 });
 
 test('validerCommande garde une clé anti-doublon valide et ignore les autres', () => {
@@ -346,4 +346,10 @@ test('emailAnnulationHtml et notification d’annulation d’une commande payée
   const notif = gs.emailNotificationHtml(c, 'B-007', { type: 'annulee', paye: true });
   assert.match(notif, /annulée/i);
   assert.match(notif, /déjà payée/);
+});
+
+test('listeEmails garde les adresses valides, séparées par virgule, point-virgule ou espace', () => {
+  assert.deepEqual([...gs.listeEmails('a@b.be, c@d.com;e@f.org  x@')], ['a@b.be', 'c@d.com', 'e@f.org']);
+  assert.deepEqual([...gs.listeEmails('')], []);
+  assert.deepEqual([...gs.listeEmails(undefined)], []);
 });

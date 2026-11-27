@@ -1,4 +1,4 @@
-# Bûches de Noël 2026 — page de commande
+# Les bûches de Manon — page de commande (Noël 2026)
 
 Page de commande des bûches (Passion, Intense, Douceur, en 4 ou 8 personnes), hébergée sur
 GitHub Pages. Les commandes sont enregistrées dans un Google Sheet privé par un script Apps

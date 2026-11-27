@@ -415,3 +415,26 @@ Paramètres : si on la change, la limite change aussi.
    puisque le lien pointe vers GitHub Pages. Avant ça, tout est testé avec le faux
    serveur : `?modifier=demo`, `?modifier=payee`, `?modifier=annulee`,
    `?modifier=ferme` et `?modifier=inconnu`.
+
+## 13. Ton personnel et e-mails pour Manon (ajout du 28/11)
+
+**Demande de l'utilisateur :**
+- Les bûches sont faites par **Manon Bodmer**, qui n'est pas pâtissière professionnelle, pour
+  des proches. La page devient plus personnelle et passe au **tutoiement**.
+- Une autre personne doit recevoir les e-mails et avoir accès au tableur.
+- Il faut un moyen simple de remettre la numérotation à zéro.
+
+**Ce qui change**
+- **Titre et textes.** Le titre devient « Les bûches de Manon ». L'introduction dit que Manon
+  prépare trois bûches maison. Tous les textes passent au tutoiement : page, messages
+  d'erreur du script et e-mails. Les messages parlent de Manon à la troisième personne, par
+  exemple « Manon te recontactera… ».
+- **Nouveaux paramètres.** `emails_notification` donne la liste des destinataires des
+  notifications. `email_reponse` fixe l'adresse de réponse des e-mails envoyés aux clients.
+  Vides, ils retombent sur le compte du script. Les adresses ne sont saisies que dans le
+  tableur, jamais dans le dépôt, qui est public.
+- **Nouveau menu.** « Bûches → Remettre la numérotation à zéro » recale le compteur sur le
+  plus grand numéro encore présent dans l'onglet (B-001 si l'onglet est vide), après une
+  confirmation.
+- **Accès au tableur.** Il se donne par le partage Google en tant qu'Éditeur, sans rien
+  changer au code.
