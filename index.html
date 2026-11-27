@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fr-BE">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bûches de Noël 2026 : commande</title>
+  <meta name="description" content="Commandez vos bûches de Noël Passion, Intense ou Douceur, en format 4 ou 8 personnes. Retrait le 24 décembre à Liège (Belle-Île).">
+  <meta name="robots" content="noindex">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#794436">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400&family=Jost:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="est-chargement">
+  <a class="lien-evitement" href="#buches">Aller à la commande</a>
+
+  <header class="entete">
+    <div class="entete__contenu">
+      <h1 class="entete__titre">Bûches de Noël 2026</h1>
+      <p class="entete__intro">Trois bûches de pâtissier, en format 4 ou 8&nbsp;personnes. Les commandes sont ouvertes jusqu’au samedi 12&nbsp;décembre.</p>
+      <dl class="infos">
+        <div class="infos__item">
+          <dt>Retrait</dt>
+          <dd>Jeudi 24 décembre, en journée, à Liège (Belle-Île)</dd>
+        </div>
+        <div class="infos__item">
+          <dt>Conservation</dt>
+          <dd>2 jours au réfrigérateur</dd>
+        </div>
+        <div class="infos__item">
+          <dt>Autre date ou autre lieu</dt>
+          <dd>Sur demande, à partir de 4&nbsp;bûches</dd>
+        </div>
+      </dl>
+    </div>
+  </header>
+
+  <p class="apercu" id="bandeau-apercu" hidden>Aperçu&nbsp;: les commandes passées ici ne sont pas enregistrées.</p>
+
+  <main class="page" id="page">
+    <div class="page__principal">
+      <div class="bandeau-modif" id="bandeau-modification" hidden></div>
+      <div class="message" id="message-global" role="alert" hidden></div>
+
+      <section class="etape" id="buches" aria-labelledby="titre-buches">
+        <h2 class="etape__titre" id="titre-buches">Choisissez vos bûches</h2>
+        <div id="liste-buches"></div>
+      </section>
+
+      <form class="formulaire" id="formulaire" novalidate>
+        <section class="etape" id="coordonnees" aria-labelledby="titre-coordonnees">
+          <h2 class="etape__titre" id="titre-coordonnees">Vos coordonnées</h2>
+          <div class="grille-champs">
+            <div class="champ champ--large">
+              <label for="champ-nom">Nom et prénom</label>
+              <input id="champ-nom" name="nom" type="text" autocomplete="name" maxlength="100" required aria-describedby="erreur-nom">
+              <p class="champ__erreur" id="erreur-nom" hidden></p>
+            </div>
+            <div class="champ">
+              <label for="champ-telephone">Téléphone</label>
+              <input id="champ-telephone" name="telephone" type="tel" autocomplete="tel" maxlength="30" required aria-describedby="erreur-telephone">
+              <p class="champ__erreur" id="erreur-telephone" hidden></p>
+            </div>
+            <div class="champ">
+              <label for="champ-email">E-mail</label>
+              <input id="champ-email" name="email" type="email" autocomplete="email" maxlength="150" required aria-describedby="aide-email erreur-email">
+              <p class="champ__aide" id="aide-email">Pour recevoir le récapitulatif de votre commande.</p>
+              <p class="champ__erreur" id="erreur-email" hidden></p>
+            </div>
+            <div class="champ champ--large">
+              <label for="champ-remarque">Remarque <span class="facultatif">(facultatif)</span></label>
+              <textarea id="champ-remarque" name="remarque" rows="3" maxlength="500" aria-describedby="aide-remarque erreur-remarque"></textarea>
+              <p class="champ__aide" id="aide-remarque">Une allergie, un message à transmettre…</p>
+              <p class="champ__erreur" id="erreur-remarque" hidden></p>
+            </div>
+          </div>
+        </section>
+
+        <section class="etape" id="retrait" aria-labelledby="titre-retrait">
+          <h2 class="etape__titre" id="titre-retrait">Retrait</h2>
+
+          <div id="retrait-simple">
+            <p class="retrait__resume" id="retrait-resume"></p>
+            <p class="champ__aide" id="retrait-indice"></p>
+          </div>
+
+          <fieldset class="choix" id="retrait-choix" hidden>
+            <legend>Où et quand souhaitez-vous recevoir vos bûches&nbsp;?</legend>
+            <label class="option">
+              <input type="radio" name="retrait" value="standard" checked>
+              <span class="option__titre">Le jeudi 24 décembre à Liège (Belle-Île)</span>
+              <span class="option__detail">En journée.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="retrait" value="autre">
+              <span class="option__titre">Une autre date ou un autre lieu</span>
+              <span class="option__detail">Sur demande&nbsp;: nous vous recontacterons pour confirmer.</span>
+            </label>
+            <p class="champ__erreur" id="erreur-retrait" hidden></p>
+
+            <div class="retrait__autre" id="retrait-autre" hidden>
+              <div class="grille-champs">
+                <div class="champ">
+                  <label for="champ-date">Date souhaitée</label>
+                  <input id="champ-date" name="dateSouhaitee" type="date" aria-describedby="aide-date erreur-dateSouhaitee">
+                  <p class="champ__aide" id="aide-date"></p>
+                  <p class="champ__erreur" id="erreur-dateSouhaitee" hidden></p>
+                </div>
+                <div class="champ">
+                  <label for="champ-lieu">Lieu ou adresse</label>
+                  <input id="champ-lieu" name="lieuSouhaite" type="text" autocomplete="street-address" maxlength="200" aria-describedby="erreur-lieuSouhaite">
+                  <p class="champ__erreur" id="erreur-lieuSouhaite" hidden></p>
+                </div>
+                <div class="champ champ--large">
+                  <label for="champ-precisions">Précisions <span class="facultatif">(facultatif)</span></label>
+                  <textarea id="champ-precisions" name="precisions" rows="2" maxlength="500" aria-describedby="aide-precisions erreur-precisions"></textarea>
+                  <p class="champ__aide" id="aide-precisions">Un créneau horaire, un code d’accès…</p>
+                  <p class="champ__erreur" id="erreur-precisions" hidden></p>
+                </div>
+              </div>
+            </div>
+          </fieldset>
+        </section>
+
+        <section class="etape" id="paiement" aria-labelledby="titre-paiement">
+          <h2 class="etape__titre" id="titre-paiement">Paiement</h2>
+          <fieldset class="choix" aria-describedby="erreur-paiement">
+            <legend class="visuellement-cache">Mode de paiement</legend>
+            <label class="option">
+              <input type="radio" name="paiement" value="retrait">
+              <span class="option__titre">Au retrait</span>
+              <span class="option__detail">Vous réglez en récupérant vos bûches.</span>
+            </label>
+            <label class="option">
+              <input type="radio" name="paiement" value="virement">
+              <span class="option__titre">Par virement, à l’avance</span>
+              <span class="option__detail">Les coordonnées bancaires s’affichent après l’envoi et dans l’e-mail de confirmation.</span>
+            </label>
+            <p class="champ__erreur" id="erreur-paiement" hidden></p>
+          </fieldset>
+        </section>
+
+        <div class="piege" aria-hidden="true">
+          <label for="champ-site">Ne pas remplir</label>
+          <input id="champ-site" name="site" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <section class="envoi" aria-label="Envoi de la commande">
+          <div class="recap recap--formulaire" data-recap></div>
+          <p class="message message--erreur" id="erreur-envoi" role="alert" hidden></p>
+          <button class="bouton" type="submit" id="bouton-envoyer">Envoyer ma commande</button>
+          <p class="envoi__note" id="envoi-note">Vous recevrez un récapitulatif par e-mail.</p>
+
+          <div class="zone-annuler" id="zone-annuler" hidden>
+            <h2 class="zone-annuler__titre">Vous ne souhaitez plus cette commande&nbsp;?</h2>
+            <button class="bouton bouton--contour" type="button" id="bouton-annuler">Annuler ma commande</button>
+            <div class="annulation" id="annulation" role="group" aria-labelledby="titre-annulation" hidden>
+              <h3 class="annulation__titre" id="titre-annulation" tabindex="-1">Annuler la commande <span class="numero" data-numero></span>&nbsp;?</h3>
+              <p>Elle sera définitivement annulée et vous recevrez un e-mail de confirmation. Pour commander à nouveau, il faudra repasser une commande, selon le stock disponible.</p>
+              <p class="message message--erreur" id="erreur-annulation" role="alert" hidden></p>
+              <div class="annulation__actions">
+                <button class="bouton bouton--danger" type="button" id="annulation-oui">Oui, annuler la commande</button>
+                <button class="bouton bouton--contour" type="button" id="annulation-non">Non, la garder</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </form>
+    </div>
+
+    <aside class="page__cote" aria-labelledby="titre-recap">
+      <div class="recap recap--cote">
+        <h2 class="recap__titre" id="titre-recap">Votre commande</h2>
+        <div data-recap></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="confirmation" id="confirmation" tabindex="-1" aria-labelledby="titre-confirmation" hidden></section>
+
+  <div class="barre-mobile" id="barre-mobile" hidden>
+    <p class="barre-mobile__total"><span id="barre-nb"></span> <strong id="barre-montant"></strong></p>
+    <a class="bouton bouton--clair" href="#coordonnees">Continuer</a>
+  </div>
+
+  <footer class="pied">
+    <p>Vos informations servent uniquement à préparer votre commande. Elles ne sont ni publiées ni partagées.</p>
+    <p id="pied-contact" hidden></p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
