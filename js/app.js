@@ -6,7 +6,7 @@ const $ = (selecteur, racine = document) => racine.querySelector(selecteur);
 const $$ = (selecteur, racine = document) => [...racine.querySelectorAll(selecteur)];
 
 const PRODUITS = CONFIG.buches.flatMap((b) => b.formats.map((f) => ({ id: f.id, buche: b.nom, format: f.libelle })));
-const SEUIL_PEU = 3;
+const SEUIL_PEU = 5; // à partir de 5 restants ou moins, on affiche « Il en reste N »
 
 const PARAMETRES_URL = new URLSearchParams(location.search);
 const JETON_MODIFICATION = PARAMETRES_URL.get('modifier');
@@ -110,7 +110,6 @@ function htmlBuche(b, index) {
           <p class="buche__allergenes">Allergènes&nbsp;: ${esc(b.allergenes)}</p>
         </div>
         <div class="buche__commande">
-          <p class="buche__epuisee" hidden>Cette bûche est épuisée cette année.</p>
           <ul class="formats" aria-label="Formats de la bûche ${esc(b.nom)}">${formats}</ul>
         </div>
       </div>
@@ -135,18 +134,18 @@ function majFormat(id) {
   $('[data-action="moins"]', ligne).disabled = !actif || q <= 0;
   $('[data-action="plus"]', ligne).disabled = !actif || q >= r;
 
-  // Un format épuisé (stock à 0) n'est plus proposé.
-  ligne.hidden = Boolean(etat.serveur?.ok && r === 0 && q === 0);
-  $('[data-stock]', ligne).textContent = etat.serveur?.ok && r > 0 && r <= SEUIL_PEU ? `Plus que ${r}` : '';
+  // Un format épuisé reste affiché, barré, avec la mention « Épuisé ».
+  const epuise = Boolean(etat.serveur?.ok && r === 0);
+  let note = '';
+  if (epuise) note = 'Épuisé';
+  else if (etat.serveur?.ok && r <= SEUIL_PEU) note = `Il en reste ${r}`;
+  $('[data-stock]', ligne).textContent = note;
+  ligne.classList.toggle('est-epuise', epuise);
   ligne.classList.toggle('est-choisi', q > 0);
 }
 
 function majTousFormats() {
   PRODUITS.forEach((p) => majFormat(p.id));
-  for (const article of $$('.buche')) {
-    const toutesMasquees = $$('.format', article).every((l) => l.hidden);
-    $('.buche__epuisee', article).hidden = !toutesMasquees;
-  }
 }
 
 function changerQuantite(id, valeur) {

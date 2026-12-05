@@ -44,7 +44,7 @@ Dans l'onglet **Paramètres**, modifiez **uniquement la colonne « Valeur »** :
 | Clé | À mettre |
 |---|---|
 | `prix.…` | le prix de chaque bûche (6 lignes, valeurs provisoires 25 € et 45 €). Les clés en `-4` correspondent au format **5 personnes** |
-| `stock.…` | le stock total (déjà réglé : 10 en 5 personnes, 30 en 8 personnes). Un format à 0 disparaît de la page |
+| `stock.…` | le stock total (déjà réglé : 10 en 5 personnes, 30 en 8 personnes). Un format à 0 affiche « Épuisé » ; à 5 ou moins, la page affiche « Il en reste N » |
 | `cloture` | la date et l'heure de clôture (12/12/2026 23:59) |
 | `date_autre_min` / `date_autre_max` | les dates possibles pour une autre date (19/12 → 31/12) |
 | `nom_patisserie` | le nom affiché comme expéditeur et en tête des e-mails (par exemple « Les bûches de Manon ») |

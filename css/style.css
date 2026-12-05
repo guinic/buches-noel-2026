@@ -630,14 +630,6 @@ textarea:focus-visible {
   background: var(--brun);
 }
 
-.buche__epuisee {
-  margin: 0 0 0.75rem;
-  font-family: var(--f-titre);
-  font-style: italic;
-  font-size: 1.15rem;
-  color: var(--brun);
-}
-
 .piege {
   position: absolute;
   left: -10000px;
