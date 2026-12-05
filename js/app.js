@@ -1,6 +1,6 @@
-import { CONFIG } from './config.js';
-import { chargerEtat, envoyerCommande, chargerCommande, modifierCommande, annulerCommande, modeApercu } from './api.js';
-import { totaux, bornerQuantite, formatEuro, dateFr, dateHeureFr, jourFr, erreursFormulaire } from './panier.js';
+import { CONFIG } from './config.js?v=20261205-2';
+import { chargerEtat, envoyerCommande, chargerCommande, modifierCommande, annulerCommande, modeApercu } from './api.js?v=20261205-2';
+import { totaux, bornerQuantite, formatEuro, dateFr, dateHeureFr, jourFr, erreursFormulaire } from './panier.js?v=20261205-2';
 
 const $ = (selecteur, racine = document) => racine.querySelector(selecteur);
 const $$ = (selecteur, racine = document) => [...racine.querySelectorAll(selecteur)];

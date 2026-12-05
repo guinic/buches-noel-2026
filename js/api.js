@@ -1,6 +1,6 @@
 // Communication avec le script Google (ou le faux serveur en aperçu).
-import { CONFIG } from './config.js';
-import * as mock from './mock.js';
+import { CONFIG } from './config.js?v=20261205-2';
+import * as mock from './mock.js?v=20261205-2';
 
 const DELAI_MS = 45000; // le script peut mettre quelques secondes au premier appel
 
