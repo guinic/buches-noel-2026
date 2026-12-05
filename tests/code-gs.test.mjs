@@ -368,3 +368,38 @@ test('le petit format est affiché « 5 personnes » (identifiants inchangés)',
   assert.ok(gs.ENTETES_COMMANDES.includes('Passion 5p'));
   assert.ok(!gs.ENTETES_COMMANDES.includes('Passion 4p'));
 });
+
+/* ---------- Formules de l'onglet Totaux ---------- */
+
+function formulesDe(lignes) {
+  return lignes.flat().filter((v) => String(v).startsWith('='));
+}
+
+test('lignesTotaux avec « ; » (tableur en français) : aucune virgule hors texte entre guillemets', () => {
+  const lignes = gs.lignesTotaux(';');
+  const formules = formulesDe(lignes);
+  assert.ok(formules.length >= 30);
+  for (const f of formules) {
+    const sansTexte = f.replace(/"[^"]*"/g, '""');
+    assert.ok(!sansTexte.includes(','), f);
+  }
+  assert.equal(lignes[1][2], '=VLOOKUP("prix.passion-4";\'Paramètres\'!$A:$B;2;FALSE)');
+  assert.equal(lignes[1][5], '=MAX(0;D2-E2)');
+});
+
+test('lignesTotaux avec « , » (tableur en anglais)', () => {
+  const lignes = gs.lignesTotaux(',');
+  assert.equal(lignes[1][2], '=VLOOKUP("prix.passion-4",\'Paramètres\'!$A:$B,2,FALSE)');
+  assert.equal(lignes[1][4], '=SUMIFS(Commandes!$F$2:$F,Commandes!$S$2:$S,"<>Annulée")');
+  assert.equal(lignes.length, 16);
+  assert.equal(lignes[0].length, 7);
+});
+
+test('separateurPourLocale : point-virgule pour les langues à virgule décimale', () => {
+  assert.equal(gs.separateurPourLocale('fr_BE'), ';');
+  assert.equal(gs.separateurPourLocale('fr'), ';');
+  assert.equal(gs.separateurPourLocale('nl_BE'), ';');
+  assert.equal(gs.separateurPourLocale('en_US'), ',');
+  assert.equal(gs.separateurPourLocale('en_GB'), ',');
+  assert.equal(gs.separateurPourLocale(''), ',');
+});

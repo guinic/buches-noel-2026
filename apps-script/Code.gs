@@ -848,6 +848,7 @@ function onOpen() {
     .createMenu('Bûches')
     .addItem('Initialiser le tableur', 'initialiser')
     .addItem('Remettre la numérotation à zéro', 'remettreNumerotation')
+    .addItem('Réparer l\'onglet Totaux', 'reparerTotaux')
     .addToUi();
 }
 
@@ -883,6 +884,7 @@ function initialiser() {
   completerParametres_(ss);
   assurerColonnes_(ss.getSheetByName(ONGLETS.commandes));
   majLibelles_(ss);
+  ecrireFormulesTotaux_(ss.getSheetByName(ONGLETS.totaux));
   var inutile = ss.getSheetByName('Feuille 1') || ss.getSheetByName('Sheet1') || ss.getSheetByName('Feuille1');
   if (inutile && inutile.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(inutile);
   SpreadsheetApp.getUi().alert(
@@ -1027,12 +1029,16 @@ function creerParametres_(ss) {
   f.setColumnWidth(3, 460);
 }
 
-function creerTotaux_(ss) {
-  if (ss.getSheetByName(ONGLETS.totaux)) return;
-  var f = ss.insertSheet(ONGLETS.totaux);
+/**
+ * Contenu de l'onglet Totaux (libellés et formules), 16 lignes × 7 colonnes.
+ * @param {string} sep  séparateur d'arguments des formules : ',' (tableur en anglais)
+ *                      ou ';' (tableur en français, néerlandais…). Google ne convertit pas.
+ */
+function lignesTotaux(sep) {
+  var s = sep || ',';
   var P = "'" + ONGLETS.parametres + "'!$A:$B";
   var C = ONGLETS.commandes;
-  var horsAnnulees = ',' + C + '!$S$2:$S,"<>' + STATUTS.annulee + '"';
+  var horsAnnulees = s + C + '!$S$2:$S' + s + '"<>' + STATUTS.annulee + '"';
 
   var lignes = [['Bûche', 'Format', 'Prix', 'Stock total', 'Commandé', 'Restant', 'Montant']];
   PRODUITS.forEach(function (p, i) {
@@ -1040,10 +1046,10 @@ function creerTotaux_(ss) {
     lignes.push([
       p.buche,
       p.format,
-      '=VLOOKUP("prix.' + p.id + '",' + P + ',2,FALSE)',
-      '=VLOOKUP("stock.' + p.id + '",' + P + ',2,FALSE)',
+      '=VLOOKUP("prix.' + p.id + '"' + s + P + s + '2' + s + 'FALSE)',
+      '=VLOOKUP("stock.' + p.id + '"' + s + P + s + '2' + s + 'FALSE)',
       '=SUMIFS(' + C + '!$' + p.colonne + '$2:$' + p.colonne + horsAnnulees + ')',
-      '=MAX(0,D' + r + '-E' + r + ')',
+      '=MAX(0' + s + 'D' + r + '-E' + r + ')',
       '=C' + r + '*E' + r,
     ]);
   });
@@ -1053,17 +1059,66 @@ function creerTotaux_(ss) {
   lignes.push(['Douceur', '5 + 8 pers.', '', '=D6+D7', '=E6+E7', '=F6+F7', '=G6+G7']);
   lignes.push(['TOTAL', '', '', '=SUM(D2:D7)', '=SUM(E2:E7)', '=SUM(F2:F7)', '=SUM(G2:G7)']);
   lignes.push(['', '', '', '', '', '', '']);
-  lignes.push(['Commandes (hors annulées)', '', '', '', '=COUNTIFS(' + C + '!$B$2:$B,"<>"' + horsAnnulees + ')', '', '']);
-  lignes.push(['Dont à confirmer', '', '', '', '=COUNTIFS(' + C + '!$S$2:$S,"' + STATUTS.aConfirmer + '")', '', '']);
-  lignes.push(['Montant déjà payé', '', '', '', '', '', '=SUMIFS(' + C + '!$M$2:$M,' + C + '!$T$2:$T,TRUE' + horsAnnulees + ')']);
+  lignes.push(['Commandes (hors annulées)', '', '', '', '=COUNTIFS(' + C + '!$B$2:$B' + s + '"<>"' + horsAnnulees + ')', '', '']);
+  lignes.push(['Dont à confirmer', '', '', '', '=COUNTIFS(' + C + '!$S$2:$S' + s + '"' + STATUTS.aConfirmer + '")', '', '']);
+  lignes.push(['Montant déjà payé', '', '', '', '', '',
+    '=SUMIFS(' + C + '!$M$2:$M' + s + C + '!$T$2:$T' + s + 'TRUE' + horsAnnulees + ')']);
+  return lignes;
+}
 
-  var plage = f.getRange(1, 1, lignes.length, 7);
-  plage.setValues(lignes.map(function (l) { return l.map(function (v) { return String(v).charAt(0) === '=' ? '' : v; }); }));
-  lignes.forEach(function (l, i) {
-    l.forEach(function (v, j) {
-      if (String(v).charAt(0) === '=') f.getRange(i + 1, j + 1).setFormula(v);
+/** Séparateur d'arguments probable selon la langue du tableur (ex. 'fr_BE' → ';'). */
+function separateurPourLocale(locale) {
+  var langue = String(locale || '').slice(0, 2).toLowerCase();
+  var virguleDecimale = ['fr', 'de', 'nl', 'es', 'it', 'pt', 'ru', 'pl', 'sv', 'da', 'nb', 'no', 'fi', 'cs', 'sk', 'sl',
+    'hr', 'hu', 'ro', 'bg', 'el', 'tr', 'uk', 'id', 'vi', 'lt', 'lv', 'et'];
+  return virguleDecimale.indexOf(langue) !== -1 ? ';' : ',';
+}
+
+/**
+ * Écrit (ou réécrit) les formules de l'onglet Totaux, et uniquement elles.
+ * Essaie le séparateur probable, vérifie que Google lit bien la formule, sinon prend l'autre.
+ * @return {string|null} le séparateur retenu, ou null si aucun ne fonctionne
+ */
+function ecrireFormulesTotaux_(f) {
+  var probable = separateurPourLocale(f.getParent().getSpreadsheetLocale());
+  var essais = probable === ';' ? [';', ','] : [',', ';'];
+  for (var k = 0; k < essais.length; k++) {
+    lignesTotaux(essais[k]).forEach(function (l, i) {
+      l.forEach(function (v, j) {
+        if (String(v).charAt(0) === '=') f.getRange(i + 1, j + 1).setFormula(v);
+      });
     });
-  });
+    SpreadsheetApp.flush();
+    if (String(f.getRange(2, 3).getDisplayValue()).indexOf('#ERROR') !== 0) return essais[k];
+  }
+  return null;
+}
+
+/** Menu « Réparer l'onglet Totaux » : ne touche ni aux commandes ni aux paramètres. */
+function reparerTotaux() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var f = ss.getSheetByName(ONGLETS.totaux);
+  var ui = SpreadsheetApp.getUi();
+  if (!f) {
+    ui.alert('L\'onglet « Totaux » est introuvable : lancez Bûches → Initialiser le tableur.');
+    return;
+  }
+  var sep = ecrireFormulesTotaux_(f);
+  ui.alert(
+    sep
+      ? 'Les formules de l\'onglet Totaux sont réparées. Les commandes et les paramètres n\'ont pas été modifiés.'
+      : 'Les formules n\'ont pas pu être réparées automatiquement. Les commandes et les paramètres n\'ont pas été modifiés.',
+  );
+}
+
+function creerTotaux_(ss) {
+  if (ss.getSheetByName(ONGLETS.totaux)) return;
+  var f = ss.insertSheet(ONGLETS.totaux);
+  var lignes = lignesTotaux(',');
+  f.getRange(1, 1, lignes.length, 7).setValues(
+    lignes.map(function (l) { return l.map(function (v) { return String(v).charAt(0) === '=' ? '' : v; }); }),
+  );
+  ecrireFormulesTotaux_(f);
 
   f.getRange(1, 1, 1, 7).setFontWeight('bold').setBackground('#794436').setFontColor('#ffffff');
   f.getRange(2, 3, lignes.length - 1, 1).setNumberFormat('#,##0.00 €');

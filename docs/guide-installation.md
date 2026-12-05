@@ -125,6 +125,9 @@ ne vont que dans votre tableur.
 
 ## Au quotidien
 
+- **Totaux en erreur** (`#ERROR!`) : menu **Bûches → Réparer l'onglet Totaux**. Seules les formules
+  de l'onglet Totaux sont réécrites, avec le séparateur adapté à la langue du tableur (`;` en français).
+  Les commandes et les paramètres ne sont pas touchés.
 - **Statut** : `Confirmée`, `À confirmer` (autre date ou autre lieu demandé) ou `Annulée`.
   Une commande **Annulée** libère son stock et apparaît barrée.
 - **Payé** : cochez la case quand vous avez reçu le paiement. L'onglet **Totaux** affiche le
