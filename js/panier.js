@@ -19,14 +19,6 @@ export function totaux(quantites, prix) {
   return { totalBuches, total };
 }
 
-export function peutChoisirAutre(totalBuches, seuil) {
-  return totalBuches >= seuil;
-}
-
-export function retraitEffectif(choix, totalBuches, seuil) {
-  return choix === 'autre' && peutChoisirAutre(totalBuches, seuil) ? 'autre' : 'standard';
-}
-
 export function bornerQuantite(q, restant) {
   const n = Math.floor(Number(q));
   if (!Number.isFinite(n) || n < 0) return 0;
@@ -47,6 +39,18 @@ const FORMAT_DATE_HEURE = new Intl.DateTimeFormat('fr-BE', {
 export function dateHeureFr(iso) {
   const p = Object.fromEntries(FORMAT_DATE_HEURE.formatToParts(new Date(iso)).map((x) => [x.type, x.value]));
   return `${p.day}/${p.month}/${p.year} à ${p.hour}:${p.minute}`;
+}
+
+const FORMAT_JOUR = new Intl.DateTimeFormat('fr-BE', {
+  timeZone: 'Europe/Brussels',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
+/** '2026-12-12T22:59:00.000Z' → 'samedi 12 décembre' (heure de Bruxelles) */
+export function jourFr(iso) {
+  return FORMAT_JOUR.format(new Date(iso));
 }
 
 /** '2026-12-31' → '31/12/2026' */
@@ -90,6 +94,5 @@ export function erreursFormulaire(d, regles) {
     if ((d.precisions ?? '').length > 500) e.precisions = 'Les précisions sont trop longues (500 caractères maximum).';
   }
 
-  if (d.paiement !== 'retrait' && d.paiement !== 'virement') e.paiement = 'Choisis un mode de paiement.';
   return e;
 }

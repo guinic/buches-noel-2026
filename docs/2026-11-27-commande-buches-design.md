@@ -438,3 +438,35 @@ Paramètres : si on la change, la limite change aussi.
   confirmation.
 - **Accès au tableur.** Il se donne par le partage Google en tant qu'Éditeur, sans rien
   changer au code.
+
+## 14. Ajustements du 5 décembre
+
+**Demandes de l'utilisateur**
+- **Introduction** à la première personne (« je prépare… »). Le reste de la page parle de
+  Manon à la troisième personne.
+- **Autre date ou autre lieu** possible dès 1 bûche, sans minimum. La page insiste : le retrait
+  se fait normalement le 24 décembre à Belle-Île, Manon doit valider, le client recevra un
+  e-mail, ou peut la contacter directement. Manon répond en répondant à l'e-mail de
+  notification (`replyTo` = client).
+- **Remarque** : l'exemple « allergie » est retiré. La page précise que les recettes ne
+  peuvent pas être adaptées et que les allergènes sont indiqués.
+- **Modification et annulation** : la page (en-tête, note sous le bouton, confirmation) et
+  l'e-mail précisent qu'elles se font avant la clôture, avec le lien reçu par e-mail. Le jour
+  affiché vient de la date `cloture` des Paramètres.
+- **Paiement** uniquement en liquide au retrait. Le choix du mode de paiement et le virement
+  disparaissent. Le script force `paiement = retrait`, inscrit « Liquide au retrait » dans le
+  tableur, et ignore les paramètres `iban`, `beneficiaire` et `seuil_autre`, désormais
+  marqués « Plus utilisé ».
+- **Transport** : la page, la confirmation et l'e-mail rappellent de prévoir une caisse ou un
+  carton pour caler la boîte.
+- **Photos** : 6 nouvelles photos non recadrées (3:4). Elles sont servies en 900×1200 sur les
+  cartes et en 1500×2000 dans une visionneuse (`<dialog>`) : flèches, glisser du doigt, Échap,
+  retour du focus. Une loupe visible signale qu'on peut agrandir. Les originaux (`*.jfif`) ne
+  sont pas publiés.
+- **Format 4 → 5 personnes** : seul le libellé change. Les identifiants `*-4` restent, pour
+  garder les clés `prix.*` et `stock.*` du tableur. « Initialiser le tableur » met à jour les
+  en-têtes (Passion 5p…), les libellés de Totaux et les descriptions des Paramètres.
+- **Format épuisé** : un format dont le stock restant est à 0 n'est plus affiché. Si les deux
+  formats d'une bûche sont épuisés, la page indique « Cette bûche est épuisée cette année ».
+- **Tactile** : cibles d'au moins 44 px, `touch-action: manipulation`, retour visuel au
+  toucher, en-tête compact sur téléphone, défilement bloqué derrière la visionneuse.

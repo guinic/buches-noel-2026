@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Les bûches de Manon : Noël 2026</title>
-  <meta name="description" content="Commande tes bûches de Noël faites maison par Manon : Passion, Intense ou Douceur, en format 4 ou 8 personnes.">
+  <meta name="description" content="Commande tes bûches de Noël faites maison par Manon : Passion, Intense ou Douceur, en format 5 ou 8 personnes.">
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#794436">
@@ -19,11 +19,23 @@
   <header class="entete">
     <div class="entete__contenu">
       <h1 class="entete__titre">Les bûches de Manon</h1>
-      <p class="entete__intro">Pour Noël 2026, Manon prépare trois bûches maison, en format 4 ou 8&nbsp;personnes. Tu peux commander jusqu’au samedi 12&nbsp;décembre.</p>
+      <p class="entete__intro" id="entete-intro">Pour Noël 2026, je prépare trois bûches maison, en format 5 ou 8&nbsp;personnes. Tu peux commander jusqu’au <span data-cloture-jour>samedi 12 décembre</span>.</p>
       <dl class="infos">
         <div class="infos__item">
           <dt>Retrait</dt>
           <dd>Jeudi 24 décembre, en journée, à Liège (Belle-Île)</dd>
+        </div>
+        <div class="infos__item">
+          <dt>Paiement</dt>
+          <dd>En liquide, au moment du retrait</dd>
+        </div>
+        <div class="infos__item">
+          <dt>Transport</dt>
+          <dd>Prévois une caisse ou un carton pour caler la boîte de la bûche</dd>
+        </div>
+        <div class="infos__item">
+          <dt>Modifier ou annuler</dt>
+          <dd>Jusqu’au <span data-cloture-jour>samedi 12 décembre</span>, avec le lien reçu par e-mail</dd>
         </div>
         <div class="infos__item">
           <dt>Conservation</dt>
@@ -31,7 +43,7 @@
         </div>
         <div class="infos__item">
           <dt>Autre date ou autre lieu</dt>
-          <dd>Sur demande, à partir de 4&nbsp;bûches</dd>
+          <dd>Sur demande, à valider par Manon</dd>
         </div>
       </dl>
     </div>
@@ -66,13 +78,13 @@
             <div class="champ">
               <label for="champ-email">E-mail</label>
               <input id="champ-email" name="email" type="email" autocomplete="email" maxlength="150" required aria-describedby="aide-email erreur-email">
-              <p class="champ__aide" id="aide-email">Pour recevoir le récapitulatif de ta commande.</p>
+              <p class="champ__aide" id="aide-email">Pour recevoir le récapitulatif de ta commande et le lien pour la modifier.</p>
               <p class="champ__erreur" id="erreur-email" hidden></p>
             </div>
             <div class="champ champ--large">
               <label for="champ-remarque">Remarque <span class="facultatif">(facultatif)</span></label>
               <textarea id="champ-remarque" name="remarque" rows="3" maxlength="500" aria-describedby="aide-remarque erreur-remarque"></textarea>
-              <p class="champ__aide" id="aide-remarque">Une allergie, un petit mot pour Manon…</p>
+              <p class="champ__aide" id="aide-remarque">Un petit mot pour Manon… Les recettes ne peuvent pas être adaptées&nbsp;: les allergènes sont indiqués pour chaque bûche.</p>
               <p class="champ__erreur" id="erreur-remarque" hidden></p>
             </div>
           </div>
@@ -81,26 +93,25 @@
         <section class="etape" id="retrait" aria-labelledby="titre-retrait">
           <h2 class="etape__titre" id="titre-retrait">Retrait</h2>
 
-          <div id="retrait-simple">
-            <p class="retrait__resume" id="retrait-resume"></p>
-            <p class="champ__aide" id="retrait-indice"></p>
-          </div>
-
-          <fieldset class="choix" id="retrait-choix" hidden>
-            <legend>Où et quand veux-tu récupérer tes bûches&nbsp;?</legend>
+          <fieldset class="choix" id="retrait-choix">
+            <legend>Où et quand récupérer tes bûches&nbsp;?</legend>
             <label class="option">
               <input type="radio" name="retrait" value="standard" checked>
-              <span class="option__titre">Le jeudi 24 décembre à Liège (Belle-Île)</span>
-              <span class="option__detail">En journée.</span>
+              <span class="option__titre">Le jeudi 24 décembre, à Liège (Belle-Île)</span>
+              <span class="option__detail">En journée. C’est le retrait prévu pour toutes les commandes.</span>
             </label>
             <label class="option">
               <input type="radio" name="retrait" value="autre">
-              <span class="option__titre">Une autre date ou un autre lieu</span>
-              <span class="option__detail">Sur demande&nbsp;: Manon te recontacte pour confirmer.</span>
+              <span class="option__titre">Une autre date ou un autre lieu (sur demande)</span>
+              <span class="option__detail">Exceptionnel&nbsp;: à valider par Manon.</span>
             </label>
-            <p class="champ__erreur" id="erreur-retrait" hidden></p>
 
             <div class="retrait__autre" id="retrait-autre" hidden>
+              <p class="retrait__avertissement">
+                <strong>Le retrait se fait normalement le 24 décembre à Belle-Île.</strong>
+                Manon doit valider ta demande&nbsp;: tu recevras un e-mail pour te dire si cette date et ce lieu sont possibles.
+                Tu peux aussi la contacter directement.
+              </p>
               <div class="grille-champs">
                 <div class="champ">
                   <label for="champ-date">Date souhaitée</label>
@@ -124,22 +135,12 @@
           </fieldset>
         </section>
 
-        <section class="etape" id="paiement" aria-labelledby="titre-paiement">
-          <h2 class="etape__titre" id="titre-paiement">Paiement</h2>
-          <fieldset class="choix" aria-describedby="erreur-paiement">
-            <legend class="visuellement-cache">Mode de paiement</legend>
-            <label class="option">
-              <input type="radio" name="paiement" value="retrait">
-              <span class="option__titre">Au retrait</span>
-              <span class="option__detail">Tu paies en récupérant tes bûches.</span>
-            </label>
-            <label class="option">
-              <input type="radio" name="paiement" value="virement">
-              <span class="option__titre">Par virement, à l’avance</span>
-              <span class="option__detail">Les coordonnées bancaires s’affichent après l’envoi et dans l’e-mail de confirmation.</span>
-            </label>
-            <p class="champ__erreur" id="erreur-paiement" hidden></p>
-          </fieldset>
+        <section class="etape" id="jour-retrait" aria-labelledby="titre-jour-retrait">
+          <h2 class="etape__titre" id="titre-jour-retrait">Le jour du retrait</h2>
+          <ul class="pratique">
+            <li><strong>Paiement en liquide</strong>, au moment du retrait<span data-montant-retrait></span>.</li>
+            <li><strong>Prévois une caisse ou un carton</strong> pour caler la boîte de la bûche pendant le transport.</li>
+          </ul>
         </section>
 
         <div class="piege" aria-hidden="true">
@@ -151,7 +152,7 @@
           <div class="recap recap--formulaire" data-recap></div>
           <p class="message message--erreur" id="erreur-envoi" role="alert" hidden></p>
           <button class="bouton" type="submit" id="bouton-envoyer">Envoyer ma commande</button>
-          <p class="envoi__note" id="envoi-note">Tu recevras un récapitulatif par e-mail.</p>
+          <p class="envoi__note" id="envoi-note">Tu recevras un récapitulatif par e-mail, avec un lien pour modifier ou annuler ta commande jusqu’au <span data-cloture-jour>samedi 12 décembre</span>.</p>
 
           <div class="zone-annuler" id="zone-annuler" hidden>
             <h2 class="zone-annuler__titre">Tu ne veux plus de cette commande&nbsp;?</h2>
@@ -189,6 +190,22 @@
     <p>Tes informations servent uniquement à préparer ta commande. Elles ne sont ni publiées ni partagées.</p>
     <p id="pied-contact" hidden></p>
   </footer>
+
+  <dialog class="visionneuse" id="visionneuse" aria-labelledby="visionneuse-legende">
+    <figure class="visionneuse__figure">
+      <img class="visionneuse__image" id="visionneuse-image" src="data:," alt="">
+      <figcaption class="visionneuse__legende" id="visionneuse-legende"></figcaption>
+    </figure>
+    <button class="visionneuse__bouton visionneuse__fermer" type="button" data-visionneuse="fermer" aria-label="Fermer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <button class="visionneuse__bouton visionneuse__prec" type="button" data-visionneuse="prec" aria-label="Photo précédente">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <button class="visionneuse__bouton visionneuse__suiv" type="button" data-visionneuse="suiv" aria-label="Photo suivante">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </button>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>

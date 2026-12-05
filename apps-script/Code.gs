@@ -13,11 +13,13 @@
 /* ------------------------------------------------------------------ */
 
 var PRODUITS = [
-  { id: 'passion-4', buche: 'Passion', format: '4 personnes', colonne: 'F' },
+  // Le petit format est passé de 4 à 5 personnes : les identifiants « -4 » restent, pour ne pas
+  // casser les clés prix.passion-4, stock.passion-4… déjà présentes dans les Paramètres.
+  { id: 'passion-4', buche: 'Passion', format: '5 personnes', colonne: 'F' },
   { id: 'passion-8', buche: 'Passion', format: '8 personnes', colonne: 'G' },
-  { id: 'intense-4', buche: 'Intense', format: '4 personnes', colonne: 'H' },
+  { id: 'intense-4', buche: 'Intense', format: '5 personnes', colonne: 'H' },
   { id: 'intense-8', buche: 'Intense', format: '8 personnes', colonne: 'I' },
-  { id: 'douceur-4', buche: 'Douceur', format: '4 personnes', colonne: 'J' },
+  { id: 'douceur-4', buche: 'Douceur', format: '5 personnes', colonne: 'J' },
   { id: 'douceur-8', buche: 'Douceur', format: '8 personnes', colonne: 'K' },
 ];
 
@@ -25,7 +27,7 @@ var ONGLETS = { commandes: 'Commandes', parametres: 'Paramètres', totaux: 'Tota
 
 var ENTETES_COMMANDES = [
   'Date', 'N°', 'Nom', 'Téléphone', 'E-mail',
-  'Passion 4p', 'Passion 8p', 'Intense 4p', 'Intense 8p', 'Douceur 4p', 'Douceur 8p',
+  'Passion 5p', 'Passion 8p', 'Intense 5p', 'Intense 8p', 'Douceur 5p', 'Douceur 8p',
   'Total bûches', 'Total €', 'Retrait', 'Date souhaitée', 'Lieu souhaité', 'Précisions',
   'Paiement', 'Statut', 'Payé', 'Remarque', 'Modifiée le', 'Jeton',
 ];
@@ -41,9 +43,10 @@ var NOM_PAR_DEFAUT = 'Les bûches de Manon';
 
 var STATUTS = { confirmee: 'Confirmée', aConfirmer: 'À confirmer', annulee: 'Annulée' };
 var LIBELLE_RETRAIT = { standard: 'Le 24/12 à Belle-Île', autre: 'Autre date / lieu' };
-var LIBELLE_PAIEMENT = { retrait: 'Au retrait', virement: 'Virement' };
+var LIBELLE_PAIEMENT = { retrait: 'Liquide au retrait' };
 var TEXTE_RETRAIT_STANDARD =
   'Le jeudi 24 décembre 2026, en journée, à Liège (Belle-Île). Les bûches se conservent 2 jours au réfrigérateur.';
+var TEXTE_TRANSPORT = 'Prévois une caisse ou un carton pour caler la boîte de la bûche pendant le transport.';
 var FUSEAU = 'Europe/Brussels';
 
 var LIMITES = { nom: 100, email: 150, telephone: 30, lieu: 200, texte: 500 };
@@ -181,24 +184,19 @@ function validerCommande(data, params, maintenant) {
   var lieuSouhaite = '';
   var precisions = '';
   if (retrait === 'autre') {
-    if (totalBuches < params.seuilAutre) {
-      champs.retrait = 'Une autre date ou un autre lieu est possible à partir de ' + params.seuilAutre + ' bûches.';
-    } else {
-      dateSouhaitee = texte_(data.dateSouhaitee);
-      lieuSouhaite = texte_(data.lieuSouhaite);
-      precisions = texte_(data.precisions);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateSouhaitee) || dateSouhaitee < params.dateMin || dateSouhaitee > params.dateMax) {
-        champs.dateSouhaitee =
-          'Choisis une date entre le ' + formaterDateFr(params.dateMin) + ' et le ' + formaterDateFr(params.dateMax) + '.';
-      }
-      if (lieuSouhaite.length < 3 || lieuSouhaite.length > LIMITES.lieu) champs.lieuSouhaite = 'Indique le lieu ou l\'adresse souhaité.';
-      if (precisions.length > LIMITES.texte) champs.precisions = 'Les précisions sont trop longues (500 caractères maximum).';
+    dateSouhaitee = texte_(data.dateSouhaitee);
+    lieuSouhaite = texte_(data.lieuSouhaite);
+    precisions = texte_(data.precisions);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dateSouhaitee) || dateSouhaitee < params.dateMin || dateSouhaitee > params.dateMax) {
+      champs.dateSouhaitee =
+        'Choisis une date entre le ' + formaterDateFr(params.dateMin) + ' et le ' + formaterDateFr(params.dateMax) + '.';
     }
+    if (lieuSouhaite.length < 3 || lieuSouhaite.length > LIMITES.lieu) champs.lieuSouhaite = 'Indique le lieu ou l\'adresse souhaité.';
+    if (precisions.length > LIMITES.texte) champs.precisions = 'Les précisions sont trop longues (500 caractères maximum).';
   }
 
-  // Paiement
-  var paiement = data.paiement;
-  if (paiement !== 'retrait' && paiement !== 'virement') champs.paiement = 'Choisis un mode de paiement.';
+  // Paiement : uniquement en liquide, au retrait (ce que la page envoie est ignoré).
+  var paiement = 'retrait';
 
   if (Object.keys(champs).length) {
     return { ok: false, code: 'INVALIDE', message: 'Merci de corriger les champs indiqués.', champs: champs };
@@ -315,7 +313,7 @@ function commandeDepuisLigne(l, formaterDate) {
     dateSouhaitee: Object.prototype.toString.call(date) === '[object Date]' ? formaterDate(date) : String(date || ''),
     lieuSouhaite: String(l[COL.lieuSouhaite] || ''),
     precisions: String(l[COL.precisions] || ''),
-    paiement: l[COL.paiement] === LIBELLE_PAIEMENT.virement ? 'virement' : 'retrait',
+    paiement: 'retrait',
     statut: String(l[COL.statut] || ''),
     paye: l[COL.paye] === true,
   };
@@ -345,10 +343,6 @@ function reponseSucces(c, numero, params) {
     dateSouhaitee: c.dateSouhaitee,
     lieuSouhaite: c.lieuSouhaite,
     paiement: c.paiement,
-    virement:
-      c.paiement === 'virement'
-        ? { iban: params.iban, beneficiaire: params.beneficiaire, communication: 'Bûches ' + numero }
-        : null,
   };
 }
 
@@ -390,31 +384,21 @@ function emailClientHtml(c, numero, params, options) {
 
   var retrait =
     c.retrait === 'autre'
-      ? '<p><strong>Retrait / livraison demandé :</strong> le ' + echapper(formaterDateFr(c.dateSouhaitee)) + ', à : ' +
-        echapper(c.lieuSouhaite) + (c.precisions ? '<br>Précisions : ' + echapper(c.precisions) : '') +
-        '</p><p>' + PRENOM + ' te recontactera pour confirmer la date et le lieu.</p>'
+      ? '<p><strong>Ta demande de retrait :</strong> le ' + echapper(formaterDateFr(c.dateSouhaitee)) + ', à : ' +
+        echapper(c.lieuSouhaite) + (c.precisions ? '<br>Précisions : ' + echapper(c.precisions) : '') + '</p>' +
+        '<p>Le retrait se fait normalement le jeudi 24 décembre à Liège (Belle-Île) : ' + PRENOM + ' doit valider ta demande. ' +
+        'Tu recevras un e-mail pour te dire si cette date et ce lieu sont possibles. Tu peux aussi la contacter directement.</p>'
       : '<p><strong>Retrait :</strong> ' + echapper(TEXTE_RETRAIT_STANDARD) + '</p>';
 
-  var paiement;
-  if (c.paiement === 'virement') {
-    paiement =
-      '<p><strong>Paiement par virement</strong><br>' +
-      'IBAN : ' + echapper(params.iban) + '<br>' +
-      'Bénéficiaire : ' + echapper(params.beneficiaire) + '<br>' +
-      'Montant : ' + formatEuro(c.total) + '<br>' +
-      'Communication : Bûches ' + echapper(numero) + '</p>' +
-      (c.statut === STATUTS.aConfirmer
-        ? '<p>Merci d\'attendre la confirmation de ' + PRENOM + ' pour la date et le lieu avant de faire le virement.</p>'
-        : '');
-  } else {
-    paiement = '<p><strong>Paiement :</strong> à régler au retrait.</p>';
-  }
+  var transport = '<p><strong>Transport :</strong> ' + echapper(TEXTE_TRANSPORT) + '</p>';
+  var paiement = '<p><strong>Paiement :</strong> en liquide, au moment du retrait (' + formatEuro(c.total) + ').</p>';
 
   var lien = options.lien
-    ? '<p style="margin:28px 0 8px"><a href="' + echapper(options.lien) + '" style="display:inline-block;background:#794436;color:#ffffff;' +
+    ? '<p style="margin:28px 0 8px">Pour modifier ou annuler ta commande, utilise ce bouton (possible jusqu\'au ' +
+      echapper(params.clotureTexte) + ') :</p>' +
+      '<p style="margin:0 0 8px"><a href="' + echapper(options.lien) + '" style="display:inline-block;background:#794436;color:#ffffff;' +
       'text-decoration:none;padding:12px 22px;border-radius:6px;font-family:Arial,sans-serif;font-size:15px">' +
-      'Modifier ou annuler ma commande</a></p>' +
-      '<p style="color:#6b5a4e;font-size:14px;margin-top:0">Possible jusqu\'au ' + echapper(params.clotureTexte) + '.</p>'
+      'Modifier ou annuler ma commande</a></p>'
     : '';
 
   return (
@@ -426,6 +410,7 @@ function emailClientHtml(c, numero, params, options) {
       : '<p>Ta commande <strong>' + echapper(numero) + '</strong> est bien enregistrée. Merci&nbsp;!</p>') +
     tableauCommande_(c) +
     retrait +
+    transport +
     paiement +
     (c.remarque ? '<p><strong>Ta remarque :</strong> ' + echapper(c.remarque) + '</p>' : '') +
     lien +
@@ -440,7 +425,6 @@ function emailAnnulationHtml(c, numero, params) {
     enteteEmail_(params, 'Ta commande est annulée') +
     '<p>Bonjour ' + echapper(c.nom) + ',</p>' +
     '<p>Ta commande <strong>' + echapper(numero) + '</strong> a bien été annulée.</p>' +
-    '<p>Si tu l\'avais déjà réglée par virement, ' + PRENOM + ' reviendra vers toi pour le remboursement.</p>' +
     '<p style="color:#6b5a4e;font-size:14px">Pour toute question, réponds simplement à cet e-mail.</p>' +
     '</div>'
   );
@@ -462,7 +446,9 @@ function emailNotificationHtml(c, numero, options) {
         '<p>Total : ' + c.totalBuches + ' bûche(s), ' + formatEuro(c.total) + ' — ' + echapper(LIBELLE_PAIEMENT[c.paiement]) + '</p>' +
         (c.retrait === 'autre'
           ? '<p><strong>' + echapper(c.statut) + '</strong> : ' + echapper(formaterDateFr(c.dateSouhaitee)) + ', ' + echapper(c.lieuSouhaite) +
-            (c.precisions ? ' (' + echapper(c.precisions) + ')' : '') + '</p>'
+            (c.precisions ? ' (' + echapper(c.precisions) + ')' : '') + '</p>' +
+            '<p>Pour accepter ou refuser cette date et ce lieu, réponds simplement à cet e-mail : la réponse part chez le client. ' +
+            'Mets ensuite le statut sur « Confirmée » dans le tableur (ou modifie la ligne).</p>'
           : '') +
         (c.remarque ? '<p>Remarque : ' + echapper(c.remarque) + '</p>' : ''))
   );
@@ -506,7 +492,7 @@ function doPost(e) {
 
   // Piège à robots : on fait semblant d'accepter, sans rien enregistrer.
   if (data.site) {
-    return json_({ ok: true, numero: 'B-000', lignes: [], totalBuches: 0, total: 0, virement: null });
+    return json_({ ok: true, numero: 'B-000', lignes: [], totalBuches: 0, total: 0 });
   }
 
   try {
@@ -535,7 +521,6 @@ function etatPublic_(params, restant) {
     ok: true,
     ouvert: new Date() <= params.cloture,
     cloture: params.cloture.toISOString(),
-    seuilAutre: params.seuilAutre,
     datesAutre: { min: params.dateMin, max: params.dateMax },
     produits: produits,
   };
@@ -786,12 +771,9 @@ function lireParametres_() {
     stock: stock,
     cloture: cloture,
     clotureTexte: Utilities.formatDate(cloture, FUSEAU, "dd/MM/yyyy 'à' HH:mm"),
-    seuilAutre: Math.floor(nombre('seuil_autre')),
     dateMin: formaterDateIso_(date('date_autre_min')),
     dateMax: formaterDateIso_(date('date_autre_max')),
     nomPatisserie: String(brut.nom_patisserie || NOM_PAR_DEFAUT),
-    iban: String(brut.iban || ''),
-    beneficiaire: String(brut.beneficiaire || ''),
     notifier: /^(oui|yes|vrai|true|1)$/i.test(String(brut.notifier).trim()),
     adresseSite: /^https:\/\//.test(adresseSite) ? adresseSite : ADRESSE_SITE_DEFAUT,
     emailsNotification: listeEmails(brut.emails_notification),
@@ -900,11 +882,48 @@ function initialiser() {
   creerTotaux_(ss);
   completerParametres_(ss);
   assurerColonnes_(ss.getSheetByName(ONGLETS.commandes));
+  majLibelles_(ss);
   var inutile = ss.getSheetByName('Feuille 1') || ss.getSheetByName('Sheet1') || ss.getSheetByName('Feuille1');
   if (inutile && inutile.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(inutile);
   SpreadsheetApp.getUi().alert(
-    'Tableur prêt.\n\nRemplissez les prix, l\'IBAN et le nom dans l\'onglet « Paramètres » (colonne Valeur uniquement).',
+    'Tableur prêt.\n\nRemplissez les prix et le nom dans l\'onglet « Paramètres » (colonne Valeur uniquement).',
   );
+}
+
+/**
+ * Remet à jour les libellés d'un tableur existant : formats (passage de 4 à 5 personnes)
+ * et réglages devenus inutiles. Ne touche ni aux commandes ni aux valeurs des paramètres.
+ */
+function majLibelles_(ss) {
+  var commandes = ss.getSheetByName(ONGLETS.commandes);
+  commandes
+    .getRange(1, COL.quantites + 1, 1, PRODUITS.length)
+    .setValues([ENTETES_COMMANDES.slice(COL.quantites, COL.quantites + PRODUITS.length)]);
+
+  var totaux = ss.getSheetByName(ONGLETS.totaux);
+  PRODUITS.forEach(function (p, i) {
+    var cellule = totaux.getRange(2 + i, 2);
+    if (/personnes/.test(String(cellule.getValue()))) cellule.setValue(p.format);
+  });
+  for (var r = 9; r <= 11; r++) {
+    var total = totaux.getRange(r, 2);
+    if (/\+ 8 pers\./.test(String(total.getValue()))) total.setValue('5 + 8 pers.');
+  }
+
+  var parametres = ss.getSheetByName(ONGLETS.parametres);
+  var inutilises = ['seuil_autre', 'iban', 'beneficiaire'];
+  parametres.getRange(1, 1, parametres.getLastRow(), 1).getValues().forEach(function (l, i) {
+    var cle = String(l[0]).trim();
+    var m = /^(prix|stock)\.(.+)$/.exec(cle);
+    var p = m && PRODUITS.filter(function (x) { return x.id === m[2]; })[0];
+    if (p) {
+      parametres
+        .getRange(i + 1, 3)
+        .setValue(m[1] === 'prix' ? 'Prix — ' + p.buche + ' ' + p.format + ' (€)' : 'Stock total — ' + p.buche + ' ' + p.format);
+    } else if (inutilises.indexOf(cle) !== -1) {
+      parametres.getRange(i + 1, 3).setValue('Plus utilisé : cette ligne peut être supprimée.');
+    }
+  });
 }
 
 function creerCommandes_(ss) {
@@ -976,19 +995,18 @@ function creerParametres_(ss) {
   var f = ss.insertSheet(ONGLETS.parametres);
   var lignes = [['Clé (ne pas modifier)', 'Valeur', 'Description']];
   PRODUITS.forEach(function (p) {
-    lignes.push(['prix.' + p.id, p.format.charAt(0) === '4' ? 25 : 45, 'Prix — ' + p.buche + ' ' + p.format + ' (€)']);
+    var petit = /-4$/.test(p.id);
+    lignes.push(['prix.' + p.id, petit ? 25 : 45, 'Prix — ' + p.buche + ' ' + p.format + ' (€)']);
   });
   PRODUITS.forEach(function (p) {
-    lignes.push(['stock.' + p.id, p.format.charAt(0) === '4' ? 10 : 30, 'Stock total — ' + p.buche + ' ' + p.format]);
+    var petit = /-4$/.test(p.id);
+    lignes.push(['stock.' + p.id, petit ? 10 : 30, 'Stock total — ' + p.buche + ' ' + p.format]);
   });
   lignes.push(
-    ['cloture', new Date('2026-12-12T23:59:00+01:00'), 'Clôture des commandes (date et heure)'],
-    ['seuil_autre', 4, 'Nombre de bûches à partir duquel on peut demander une autre date ou un autre lieu'],
+    ['cloture', new Date('2026-12-12T23:59:00+01:00'), 'Clôture des commandes, modifications et annulations (date et heure)'],
     ['date_autre_min', new Date('2026-12-19T12:00:00+01:00'), 'Autre date : première date possible'],
     ['date_autre_max', new Date('2026-12-31T12:00:00+01:00'), 'Autre date : dernière date possible'],
     ['nom_patisserie', NOM_PAR_DEFAUT, 'Nom affiché comme expéditeur et en tête des e-mails'],
-    ['iban', 'À compléter', 'IBAN pour les virements'],
-    ['beneficiaire', 'À compléter', 'Nom du bénéficiaire du virement'],
     ['notifier', 'oui', 'Envoyer une notification à chaque commande, modification ou annulation (oui / non)'],
   );
   PARAMETRES_AJOUTES.forEach(function (ligne) { lignes.push(ligne); });
@@ -999,8 +1017,8 @@ function creerParametres_(ss) {
   f.getRange(2, 2, 6, 1).setNumberFormat('#,##0.00 €');
   var ligneCloture = 2 + PRODUITS.length * 2;
   f.getRange(ligneCloture, 2).setNumberFormat('dd/mm/yyyy hh:mm');
-  f.getRange(ligneCloture + 2, 2, 2, 1).setNumberFormat('dd/mm/yyyy');
-  f.getRange(ligneCloture + 7, 2).setDataValidation(
+  f.getRange(ligneCloture + 1, 2, 2, 1).setNumberFormat('dd/mm/yyyy');
+  f.getRange(ligneCloture + 4, 2).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInList(['oui', 'non'], true).build(),
   );
   f.setFrozenRows(1);
@@ -1030,9 +1048,9 @@ function creerTotaux_(ss) {
     ]);
   });
   lignes.push(['', '', '', '', '', '', '']);
-  lignes.push(['Passion', '4 + 8 pers.', '', '=D2+D3', '=E2+E3', '=F2+F3', '=G2+G3']);
-  lignes.push(['Intense', '4 + 8 pers.', '', '=D4+D5', '=E4+E5', '=F4+F5', '=G4+G5']);
-  lignes.push(['Douceur', '4 + 8 pers.', '', '=D6+D7', '=E6+E7', '=F6+F7', '=G6+G7']);
+  lignes.push(['Passion', '5 + 8 pers.', '', '=D2+D3', '=E2+E3', '=F2+F3', '=G2+G3']);
+  lignes.push(['Intense', '5 + 8 pers.', '', '=D4+D5', '=E4+E5', '=F4+F5', '=G4+G5']);
+  lignes.push(['Douceur', '5 + 8 pers.', '', '=D6+D7', '=E6+E7', '=F6+F7', '=G6+G7']);
   lignes.push(['TOTAL', '', '', '=SUM(D2:D7)', '=SUM(E2:E7)', '=SUM(F2:F7)', '=SUM(G2:G7)']);
   lignes.push(['', '', '', '', '', '', '']);
   lignes.push(['Commandes (hors annulées)', '', '', '', '=COUNTIFS(' + C + '!$B$2:$B,"<>"' + horsAnnulees + ')', '', '']);

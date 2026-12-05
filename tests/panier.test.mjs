@@ -2,15 +2,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   totaux,
-  peutChoisirAutre,
-  retraitEffectif,
   bornerQuantite,
   formatEuro,
   erreursFormulaire,
 } from '../js/panier.js';
 
 const PRIX = { 'passion-4': 25, 'intense-8': 45 };
-const REGLES = { seuilAutre: 4, datesAutre: { min: '2026-12-19', max: '2026-12-31' } };
+const REGLES = { datesAutre: { min: '2026-12-19', max: '2026-12-31' } };
 
 function donnees(surcharges = {}) {
   return {
@@ -33,13 +31,6 @@ test('totaux additionne bûches et montants', () => {
   assert.deepEqual(totaux({}, PRIX), { totalBuches: 0, total: 0 });
 });
 
-test('seuil autre date / lieu', () => {
-  assert.equal(peutChoisirAutre(3, 4), false);
-  assert.equal(peutChoisirAutre(4, 4), true);
-  assert.equal(retraitEffectif('autre', 3, 4), 'standard');
-  assert.equal(retraitEffectif('autre', 4, 4), 'autre');
-  assert.equal(retraitEffectif('standard', 9, 4), 'standard');
-});
 
 test('bornerQuantite reste entre 0 et le stock restant', () => {
   assert.equal(bornerQuantite(5, 3), 3);
@@ -60,8 +51,9 @@ test('erreursFormulaire : commande correcte → aucune erreur', () => {
 });
 
 test('erreursFormulaire : champs manquants', () => {
-  const e = erreursFormulaire(donnees({ nom: '', telephone: '123', email: 'x@', paiement: '', quantites: {} }), REGLES);
-  assert.ok(e.nom && e.telephone && e.email && e.paiement && e.buches);
+  const e = erreursFormulaire(donnees({ nom: '', telephone: '123', email: 'x@', quantites: {} }), REGLES);
+  assert.ok(e.nom && e.telephone && e.email && e.buches);
+  assert.equal('paiement' in e, false);
 });
 
 test('erreursFormulaire : autre date hors plage et lieu vide', () => {
@@ -76,4 +68,18 @@ test('erreursFormulaire : autre date hors plage et lieu vide', () => {
 test('dateHeureFr affiche la date de clôture à l’heure de Bruxelles', async () => {
   const { dateHeureFr } = await import('../js/panier.js');
   assert.equal(dateHeureFr('2026-12-12T22:59:00.000Z'), '12/12/2026 à 23:59');
+});
+
+test('erreursFormulaire : autre date possible dès 1 bûche', () => {
+  const e = erreursFormulaire(
+    donnees({ quantites: { 'passion-4': 1 }, retrait: 'autre', dateSouhaitee: '2026-12-27', lieuSouhaite: 'Namur' }),
+    REGLES,
+  );
+  assert.deepEqual(e, {});
+});
+
+test('jourFr donne le jour de clôture en toutes lettres, heure de Bruxelles', async () => {
+  const { jourFr } = await import('../js/panier.js');
+  assert.equal(jourFr('2026-12-12T22:59:00.000Z'), 'samedi 12 décembre');
+  assert.equal(jourFr('2026-12-12T23:30:00.000Z'), 'dimanche 13 décembre');
 });

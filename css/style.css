@@ -130,7 +130,8 @@ a {
 
 .infos {
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.1rem 1.25rem;
   margin: clamp(2rem, 5vw, 3.25rem) 0 0;
   padding-top: 1.5rem;
   border-top: 1px solid rgba(255, 255, 255, 0.3);
@@ -149,7 +150,7 @@ a {
 @media (min-width: 760px) {
   .infos {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem;
+    gap: 1.6rem 2.5rem;
   }
 }
 
@@ -232,9 +233,52 @@ a {
   margin: 0;
 }
 
+/* Chaque photo est un bouton qui l'ouvre en grand (visionneuse). */
 .cadre__passe {
+  position: relative;
+  display: block;
+  width: 100%;
+  border: 0;
+  margin: 0;
   background: #fff;
   padding: clamp(4px, 1.1vw, 9px);
+  cursor: zoom-in;
+}
+
+.cadre__passe img {
+  width: 100%;
+}
+
+.cadre__passe:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.cadre__loupe {
+  position: absolute;
+  right: clamp(10px, 2vw, 18px);
+  bottom: clamp(10px, 2vw, 18px);
+  display: grid;
+  place-items: center;
+  width: clamp(30px, 5vw, 38px);
+  height: clamp(30px, 5vw, 38px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 4px rgba(42, 26, 20, 0.3);
+  transition: transform 0.2s;
+}
+
+.cadre__loupe svg {
+  width: 60%;
+  height: 60%;
+  fill: none;
+  stroke: var(--brun);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.cadre__passe:hover .cadre__loupe {
+  transform: scale(1.1);
 }
 
 .cadre__vue figcaption {
@@ -550,6 +594,48 @@ textarea:focus-visible {
   padding: 1.25rem 1.25rem 0.25rem;
   border-left: 3px solid var(--brun);
   background: #fbf8f6;
+}
+
+.retrait__avertissement {
+  margin-bottom: 1.25rem;
+  max-width: 40em;
+}
+
+.retrait__avertissement strong {
+  display: block;
+  color: var(--brun-fonce);
+}
+
+/* Infos pratiques du jour du retrait (formulaire et confirmation) */
+.pratique {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pratique li {
+  position: relative;
+  padding: 0 0 0.6rem 1.25rem;
+  max-width: 40em;
+}
+
+.pratique li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brun);
+}
+
+.buche__epuisee {
+  margin: 0 0 0.75rem;
+  font-family: var(--f-titre);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--brun);
 }
 
 .piege {
@@ -957,4 +1043,176 @@ textarea:focus-visible {
   *::after {
     transition: none !important;
   }
+}
+
+/* ---------- Visionneuse photo ---------- */
+
+.visionneuse {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+}
+
+.visionneuse[open] {
+  display: grid;
+  place-items: center;
+}
+
+.visionneuse::backdrop {
+  background: rgba(24, 14, 10, 0.92);
+}
+
+.visionneuse__figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.visionneuse__image {
+  width: auto;
+  max-width: min(92vw, 1000px);
+  max-height: calc(100vh - 7rem);
+  max-height: calc(100dvh - 7rem);
+  padding: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.visionneuse__legende {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.visionneuse__bouton {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.visionneuse__bouton:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.visionneuse__bouton:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.visionneuse__bouton svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.visionneuse__fermer {
+  top: 1rem;
+  right: 1rem;
+}
+
+.visionneuse__prec,
+.visionneuse__suiv {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.visionneuse__prec {
+  left: 1rem;
+}
+
+.visionneuse__suiv {
+  right: 1rem;
+}
+
+@media (max-width: 640px) {
+  .visionneuse__image {
+    max-height: calc(100dvh - 10rem);
+  }
+  .visionneuse__prec,
+  .visionneuse__suiv {
+    top: auto;
+    bottom: 1rem;
+    transform: none;
+  }
+  .visionneuse__prec {
+    left: calc(50% - 60px);
+  }
+  .visionneuse__suiv {
+    right: calc(50% - 60px);
+  }
+}
+
+/* ---------- Confort tactile (téléphones) ---------- */
+
+/* Pas de zoom ni de délai quand on tape vite sur + / − ou sur un bouton. */
+button,
+a,
+label,
+input,
+textarea,
+.option {
+  touch-action: manipulation;
+}
+
+/* Retour visuel immédiat au toucher. */
+.quantite__btn:active:not(:disabled) {
+  background: rgba(121, 68, 54, 0.2);
+}
+
+.bouton:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.cadre__passe:active .cadre__loupe {
+  transform: scale(1.15);
+}
+
+/* La page ne défile pas derrière une photo ouverte. */
+body:has(.visionneuse[open]) {
+  overflow: hidden;
+}
+
+/* En-tête plus compact sur téléphone, pour arriver vite aux bûches. */
+@media (max-width: 759px) {
+  .entete {
+    padding-top: 2.25rem;
+  }
+  .infos__item dd {
+    font-size: 0.95rem;
+    line-height: 1.4;
+  }
+  .infos__item dt {
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bouton:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+.quantite__champ {
+  height: 44px;
+  width: 2.8ch;
 }

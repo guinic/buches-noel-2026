@@ -43,13 +43,11 @@ Dans l'onglet **Paramètres**, modifiez **uniquement la colonne « Valeur »** :
 
 | Clé | À mettre |
 |---|---|
-| `prix.…` | le prix de chaque bûche (6 lignes, valeurs provisoires 25 € et 45 €) |
-| `stock.…` | le stock total (déjà réglé : 10 en 4 personnes, 30 en 8 personnes) |
+| `prix.…` | le prix de chaque bûche (6 lignes, valeurs provisoires 25 € et 45 €). Les clés en `-4` correspondent au format **5 personnes** |
+| `stock.…` | le stock total (déjà réglé : 10 en 5 personnes, 30 en 8 personnes). Un format à 0 disparaît de la page |
 | `cloture` | la date et l'heure de clôture (12/12/2026 23:59) |
-| `seuil_autre` | à partir de combien de bûches on peut demander une autre date ou un autre lieu (4) |
 | `date_autre_min` / `date_autre_max` | les dates possibles pour une autre date (19/12 → 31/12) |
 | `nom_patisserie` | le nom affiché comme expéditeur et en tête des e-mails (par exemple « Les bûches de Manon ») |
-| `iban` / `beneficiaire` | vos coordonnées bancaires pour les virements |
 | `notifier` | `oui` pour envoyer une notification à chaque commande, modification ou annulation |
 | `emails_notification` | qui reçoit ces notifications : une ou plusieurs adresses séparées par des virgules. Vide = le compte Google du script |
 | `email_reponse` | l'adresse qui reçoit les réponses des clients à leurs e-mails. Vide = le compte Google du script |
@@ -135,6 +133,18 @@ ne vont que dans votre tableur.
   mais pensez à corriger aussi la colonne **Total €**.
 - **Clôture** : après la date `cloture`, la page affiche « Les commandes sont closes » et le
   script refuse tout nouvel envoi.
+
+## Les demandes d'autre date ou d'autre lieu
+
+Tout client peut demander une autre date ou un autre lieu, quel que soit le nombre de bûches.
+La page insiste sur le fait que le retrait se fait normalement le 24 décembre à Belle-Île, et
+que Manon doit valider la demande.
+
+- La commande arrive avec le statut **« À confirmer »** (ligne orange).
+- Pour répondre, **répondez simplement à l'e-mail de notification** : la réponse part chez le
+  client.
+- Passez ensuite le statut à « Confirmée », ou modifiez la ligne si le client revient au
+  24 décembre.
 
 ## Donner accès à quelqu'un d'autre
 

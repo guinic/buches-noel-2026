@@ -30,7 +30,7 @@ export const CONFIG = {
       altPhoto: 'Bûche Passion au glaçage mangue brillant, décorée de chantilly et de lamelles de mangue',
       altCoupe: 'Croquis en coupe de la bûche Passion : ganache vanille, confit mangue passion, crémeux passion, mousse vanille, biscuit et croustillant sablé',
       formats: [
-        { id: 'passion-4', libelle: '4 personnes' },
+        { id: 'passion-4', libelle: '5 personnes' },
         { id: 'passion-8', libelle: '8 personnes' },
       ],
     },
@@ -46,7 +46,7 @@ export const CONFIG = {
       altPhoto: 'Bûche Intense au glaçage miroir chocolat, décorée de tuiles de chocolat',
       altCoupe: 'Croquis en coupe de la bûche Intense : tuile chocolat, praliné, crémeux vanille, mousse chocolat intense, biscuit chocolat et croustillant praliné',
       formats: [
-        { id: 'intense-4', libelle: '4 personnes' },
+        { id: 'intense-4', libelle: '5 personnes' },
         { id: 'intense-8', libelle: '8 personnes' },
       ],
     },
@@ -62,7 +62,7 @@ export const CONFIG = {
       altPhoto: 'Bûche Douceur blanche et veloutée, décorée de chantilly, de lamelles de poire et de noix de pécan',
       altCoupe: 'Croquis en coupe de la bûche Douceur : ganache vanille, confit poire, brunoise de poire, caramel onctueux, mousse vanille, biscuit et croustillant pécan',
       formats: [
-        { id: 'douceur-4', libelle: '4 personnes' },
+        { id: 'douceur-4', libelle: '5 personnes' },
         { id: 'douceur-8', libelle: '8 personnes' },
       ],
     },

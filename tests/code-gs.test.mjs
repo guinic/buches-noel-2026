@@ -105,13 +105,20 @@ for (const mauvais of [{ 'passion-4': -1 }, { 'passion-4': 1.5 }, { 'passion-4':
 }
 
 test('validerCommande signale les champs invalides', () => {
-  const r = gs.validerCommande(commande({ nom: ' ', email: 'x@', telephone: '12345', paiement: '' }), PARAMS, AVANT);
+  const r = gs.validerCommande(commande({ nom: ' ', email: 'x@', telephone: '12345' }), PARAMS, AVANT);
   assert.equal(r.ok, false);
   assert.equal(r.code, 'INVALIDE');
   assert.ok(r.champs.nom);
   assert.ok(r.champs.email);
   assert.ok(r.champs.telephone);
-  assert.ok(r.champs.paiement);
+});
+
+test('le paiement est toujours en liquide au retrait, quoi que la page envoie', () => {
+  for (const paiement of ['virement', '', undefined, 'retrait']) {
+    const r = gs.validerCommande(commande({ paiement }), PARAMS, AVANT);
+    assert.equal(r.ok, true, String(paiement));
+    assert.equal(r.commande.paiement, 'retrait');
+  }
 });
 
 test('validerCommande accepte les formats de téléphone courants', () => {
@@ -126,14 +133,14 @@ test('validerCommande refuse une remarque trop longue', () => {
   assert.ok(r.champs.remarque);
 });
 
-test('retrait autre refusé sous le seuil de 4 bûches', () => {
+test('retrait autre possible dès 1 bûche', () => {
   const r = gs.validerCommande(
-    commande({ retrait: 'autre', dateSouhaitee: '2026-12-26', lieuSouhaite: 'Namur' }),
+    commande({ quantites: { 'passion-4': 1 }, retrait: 'autre', dateSouhaitee: '2026-12-26', lieuSouhaite: 'Namur' }),
     PARAMS,
     AVANT,
   );
-  assert.equal(r.ok, false);
-  assert.equal(r.code, 'INVALIDE');
+  assert.equal(r.ok, true);
+  assert.equal(r.commande.statut, 'À confirmer');
 });
 
 test('retrait autre exige date et lieu dans la plage', () => {
@@ -188,25 +195,23 @@ test('ligneTableur produit 23 colonnes dans le bon ordre', () => {
   assert.equal(ligne[11], 3);
   assert.equal(ligne[12], 115);
   assert.equal(ligne[13], 'Le 24/12 à Belle-Île');
-  assert.equal(ligne[17], 'Virement');
+  assert.equal(ligne[17], 'Liquide au retrait');
   assert.equal(ligne[18], 'Confirmée');
   assert.equal(ligne[19], false);
 });
 
-test('reponseSucces donne les infos de virement seulement si virement', () => {
-  const p = { ...PARAMS, iban: 'BE00 1234', beneficiaire: 'Pâtisserie X' };
-  const vir = gs.validerCommande(commande({ paiement: 'virement' }), PARAMS, AVANT).commande;
-  const r = gs.reponseSucces(vir, 'B-003', p);
+test('reponseSucces renvoie le récapitulatif de cette commande, sans virement', () => {
+  const c = gs.validerCommande(commande({ paiement: 'virement' }), PARAMS, AVANT).commande;
+  const r = gs.reponseSucces(c, 'B-003', PARAMS);
   assert.equal(r.ok, true);
   assert.equal(r.numero, 'B-003');
   assert.equal(r.total, 115);
-  assert.deepEqual({ ...r.virement }, { iban: 'BE00 1234', beneficiaire: 'Pâtisserie X', communication: 'Bûches B-003' });
-  const ret = gs.validerCommande(commande(), PARAMS, AVANT).commande;
-  assert.equal(gs.reponseSucces(ret, 'B-004', p).virement, null);
+  assert.equal(r.paiement, 'retrait');
+  assert.equal('virement' in r, false);
 });
 
-test("emailClientHtml échappe le HTML et mentionne l'attente de confirmation", () => {
-  const p = { ...PARAMS, iban: 'BE00 1234', beneficiaire: 'Pâtisserie X', nomPatisserie: 'Pâtisserie X' };
+test("emailClientHtml échappe le HTML, explique la validation par Manon, le paiement et le transport", () => {
+  const p = { ...PARAMS, nomPatisserie: 'Les bûches de Manon' };
   const c = gs.validerCommande(
     commande({
       nom: '<b>Marie</b>',
@@ -224,9 +229,11 @@ test("emailClientHtml échappe le HTML et mentionne l'attente de confirmation", 
   assert.ok(html.includes('&lt;b&gt;Marie&lt;/b&gt;'));
   assert.ok(html.includes('B-005'));
   assert.ok(html.includes('26/12/2026'));
-  assert.ok(html.includes('BE00 1234'));
   assert.ok(html.includes('100,00'));
-  assert.match(html, /attendre la confirmation/);
+  assert.match(html, /Manon doit valider/);
+  assert.match(html, /en liquide/);
+  assert.match(html, /caisse ou un carton/);
+  assert.ok(!/IBAN|virement/i.test(html));
 });
 
 test('validerCommande garde une clé anti-doublon valide et ignore les autres', () => {
@@ -301,7 +308,7 @@ test('commandeDepuisLigne relit une ligne du tableur', () => {
   assert.equal(c.totalBuches, 4);
   assert.equal(c.retrait, 'autre');
   assert.equal(c.lieuSouhaite, 'Namur');
-  assert.equal(c.paiement, 'virement');
+  assert.equal(c.paiement, 'retrait');
   assert.equal(c.statut, 'À confirmer');
   assert.equal(c.paye, true);
   assert.match(c.dateSouhaitee, /^2026-12-2[67]$/);
@@ -352,4 +359,12 @@ test('listeEmails garde les adresses valides, séparées par virgule, point-virg
   assert.deepEqual([...gs.listeEmails('a@b.be, c@d.com;e@f.org  x@')], ['a@b.be', 'c@d.com', 'e@f.org']);
   assert.deepEqual([...gs.listeEmails('')], []);
   assert.deepEqual([...gs.listeEmails(undefined)], []);
+});
+
+test('le petit format est affiché « 5 personnes » (identifiants inchangés)', () => {
+  const c = gs.validerCommande(commande({ quantites: { 'passion-4': 1 } }), PARAMS, AVANT).commande;
+  assert.equal(c.lignes[0].id, 'passion-4');
+  assert.equal(c.lignes[0].format, '5 personnes');
+  assert.ok(gs.ENTETES_COMMANDES.includes('Passion 5p'));
+  assert.ok(!gs.ENTETES_COMMANDES.includes('Passion 4p'));
 });

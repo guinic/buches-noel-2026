@@ -7,11 +7,11 @@ const demo = new URLSearchParams(location.search).get('demo');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const PRODUITS = {
-  'passion-4': ['Passion', '4 personnes'],
+  'passion-4': ['Passion', '5 personnes'],
   'passion-8': ['Passion', '8 personnes'],
-  'intense-4': ['Intense', '4 personnes'],
+  'intense-4': ['Intense', '5 personnes'],
   'intense-8': ['Intense', '8 personnes'],
-  'douceur-4': ['Douceur', '4 personnes'],
+  'douceur-4': ['Douceur', '5 personnes'],
   'douceur-8': ['Douceur', '8 personnes'],
 };
 const prix = { 'passion-4': 25, 'passion-8': 45, 'intense-4': 25, 'intense-8': 45, 'douceur-4': 25, 'douceur-8': 45 };
@@ -28,7 +28,6 @@ function etat() {
     ok: true,
     ouvert: demo !== 'ferme',
     cloture: '2026-12-12T22:59:00.000Z',
-    seuilAutre: 4,
     datesAutre: { min: '2026-12-19', max: '2026-12-31' },
     produits: Object.fromEntries(Object.keys(prix).map((id) => [id, { prix: prix[id], restant: restant[id] }])),
   };
@@ -74,11 +73,7 @@ export async function envoyerCommande(data) {
     retrait: data.retrait,
     dateSouhaitee: data.dateSouhaitee,
     lieuSouhaite: data.lieuSouhaite,
-    paiement: data.paiement,
-    virement:
-      data.paiement === 'virement'
-        ? { iban: 'BE00 0000 0000 0000', beneficiaire: 'À compléter', communication: `Bûches ${numero}` }
-        : null,
+    paiement: 'retrait',
   };
   dejaRecues.set(data.cle, reponse);
   return reponse;
@@ -100,7 +95,7 @@ const COMMANDE_DEMO = {
   dateSouhaitee: '2026-12-27',
   lieuSouhaite: 'Rue des Lilas 3, 5000 Namur',
   precisions: '',
-  paiement: 'virement',
+  paiement: 'retrait',
   statut: 'Confirmée',
   paye: false,
 };
@@ -141,11 +136,7 @@ export async function modifierCommande(data) {
     retrait: data.retrait,
     dateSouhaitee: data.dateSouhaitee,
     lieuSouhaite: data.lieuSouhaite,
-    paiement: data.paiement,
-    virement:
-      data.paiement === 'virement'
-        ? { iban: 'BE00 0000 0000 0000', beneficiaire: 'À compléter', communication: `Bûches ${numero}` }
-        : null,
+    paiement: 'retrait',
   };
 }
 

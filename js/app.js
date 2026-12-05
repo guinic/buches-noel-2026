@@ -1,21 +1,11 @@
 import { CONFIG } from './config.js';
 import { chargerEtat, envoyerCommande, chargerCommande, modifierCommande, annulerCommande, modeApercu } from './api.js';
-import {
-  totaux,
-  peutChoisirAutre,
-  retraitEffectif,
-  bornerQuantite,
-  formatEuro,
-  dateFr,
-  dateHeureFr,
-  erreursFormulaire,
-} from './panier.js';
+import { totaux, bornerQuantite, formatEuro, dateFr, dateHeureFr, jourFr, erreursFormulaire } from './panier.js';
 
 const $ = (selecteur, racine = document) => racine.querySelector(selecteur);
 const $$ = (selecteur, racine = document) => [...racine.querySelectorAll(selecteur)];
 
 const PRODUITS = CONFIG.buches.flatMap((b) => b.formats.map((f) => ({ id: f.id, buche: b.nom, format: f.libelle })));
-const PRODUIT = Object.fromEntries(PRODUITS.map((p) => [p.id, p]));
 const SEUIL_PEU = 3;
 
 const PARAMETRES_URL = new URLSearchParams(location.search);
@@ -30,6 +20,10 @@ const etat = {
 };
 
 const TEXTE_BOUTON = () => (etat.modification ? 'Enregistrer les modifications' : 'Envoyer ma commande');
+const TEXTE_VALIDATION_AUTRE =
+  'Le retrait se fait normalement le 24 décembre à Belle-Île : Manon doit valider ta demande. ' +
+  'Tu recevras un e-mail pour te dire si cette date et ce lieu sont possibles. Tu peux aussi la contacter directement.';
+const TEXTE_TRANSPORT = 'Prévois une caisse ou un carton pour caler la boîte de la bûche pendant le transport.';
 
 /** Adresse d'une nouvelle commande (sans le lien de modification, en gardant le mode aperçu). */
 function urlNouvelleCommande() {
@@ -50,7 +44,6 @@ function pluriel(n, mot) {
   return `${n} ${mot}${n > 1 ? 's' : ''}`;
 }
 
-const seuil = () => etat.serveur?.seuilAutre ?? 4;
 const restant = (id) => etat.serveur?.produits?.[id]?.restant ?? 0;
 const prixParId = () => Object.fromEntries(PRODUITS.map((p) => [p.id, etat.serveur?.produits?.[p.id]?.prix ?? 0]));
 const commandesOuvertes = () => Boolean(etat.serveur?.ok && etat.serveur.ouvert);
@@ -66,8 +59,25 @@ function texteContact() {
 
 /* ---------- rendu des bûches ---------- */
 
-function htmlBuche(b, index) {
+const ICONE_LOUPE =
+  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M10.5 7.5v6M7.5 10.5h6"/></svg>';
+
+function htmlVue(b, index, vue) {
   const chargement = index === 0 ? '' : ' loading="lazy"';
+  const photo = vue === 'photo';
+  const legende = photo ? 'La bûche' : 'La coupe';
+  return `
+    <figure class="cadre__vue">
+      <button type="button" class="cadre__passe" data-agrandir="${index * 2 + (photo ? 0 : 1)}"
+              aria-label="Agrandir : ${esc(b.nom)}, ${legende.toLowerCase()}">
+        <img src="${photo ? b.photo : b.coupe}" alt="${esc(photo ? b.altPhoto : b.altCoupe)}" width="900" height="1200" decoding="async"${chargement}>
+        <span class="cadre__loupe">${ICONE_LOUPE}</span>
+      </button>
+      <figcaption>${legende}</figcaption>
+    </figure>`;
+}
+
+function htmlBuche(b, index) {
   const formats = b.formats
     .map(
       (f) => `
@@ -93,26 +103,16 @@ function htmlBuche(b, index) {
         <h3 class="buche__nom" id="nom-${b.cle}">${esc(b.nom)}</h3>
         <p class="buche__accroche">${esc(b.accroche)}</p>
       </div>
-      <div class="cadre">
-        <figure class="cadre__vue">
-          <div class="cadre__passe">
-            <img src="${b.photo}" alt="${esc(b.altPhoto)}" width="535" height="580" decoding="async"${chargement}>
-          </div>
-          <figcaption>La bûche</figcaption>
-        </figure>
-        <figure class="cadre__vue">
-          <div class="cadre__passe">
-            <img src="${b.coupe}" alt="${esc(b.altCoupe)}" width="535" height="580" decoding="async"${chargement}>
-          </div>
-          <figcaption>La coupe</figcaption>
-        </figure>
-      </div>
+      <div class="cadre">${htmlVue(b, index, 'photo')}${htmlVue(b, index, 'coupe')}</div>
       <div class="buche__details">
         <div class="buche__texte">
           <p class="buche__description">${esc(b.description)}</p>
           <p class="buche__allergenes">Allergènes&nbsp;: ${esc(b.allergenes)}</p>
         </div>
-        <ul class="formats" aria-label="Formats de la bûche ${esc(b.nom)}">${formats}</ul>
+        <div class="buche__commande">
+          <p class="buche__epuisee" hidden>Cette bûche est épuisée cette année.</p>
+          <ul class="formats" aria-label="Formats de la bûche ${esc(b.nom)}">${formats}</ul>
+        </div>
       </div>
     </article>`;
 }
@@ -126,33 +126,33 @@ function majFormat(id) {
   const r = restant(id);
   const q = etat.quantites[id];
   const actif = commandesOuvertes() && !etat.envoiEnCours;
-  const epuise = etat.serveur?.ok && r === 0;
   const champ = $('input', ligne);
 
   if (etat.serveur?.ok) $('[data-prix]', ligne).textContent = formatEuro(etat.serveur.produits[id].prix);
   champ.max = String(r);
   if (document.activeElement !== champ || Number(champ.value) !== q) champ.value = String(q);
-  champ.disabled = !actif || epuise;
+  champ.disabled = !actif || r === 0;
   $('[data-action="moins"]', ligne).disabled = !actif || q <= 0;
   $('[data-action="plus"]', ligne).disabled = !actif || q >= r;
 
-  let note = '';
-  if (epuise) note = 'Épuisé';
-  else if (etat.serveur?.ok && r <= SEUIL_PEU) note = `Plus que ${r}`;
-  $('[data-stock]', ligne).textContent = note;
-  ligne.classList.toggle('est-epuise', Boolean(epuise));
+  // Un format épuisé (stock à 0) n'est plus proposé.
+  ligne.hidden = Boolean(etat.serveur?.ok && r === 0 && q === 0);
+  $('[data-stock]', ligne).textContent = etat.serveur?.ok && r > 0 && r <= SEUIL_PEU ? `Plus que ${r}` : '';
   ligne.classList.toggle('est-choisi', q > 0);
 }
 
 function majTousFormats() {
   PRODUITS.forEach((p) => majFormat(p.id));
+  for (const article of $$('.buche')) {
+    const toutesMasquees = $$('.format', article).every((l) => l.hidden);
+    $('.buche__epuisee', article).hidden = !toutesMasquees;
+  }
 }
 
 function changerQuantite(id, valeur) {
   etat.quantites[id] = bornerQuantite(valeur, restant(id));
   majFormat(id);
   majRecap();
-  majRetrait();
   effacerErreur('buches');
 }
 
@@ -175,16 +175,10 @@ function htmlRecap() {
     })
     .join('');
 
-  const manque = seuil() - totalBuches;
-  const indice =
-    manque > 0
-      ? `<p class="recap__indice">Encore ${pluriel(manque, 'bûche')} pour pouvoir demander une autre date ou un autre lieu.</p>`
-      : '';
-
   return `
     <ul class="recap__lignes">${lignes}</ul>
     <p class="recap__total"><span>${pluriel(totalBuches, 'bûche')}</span><strong>${formatEuro(total)}</strong></p>
-    ${indice}`;
+    <p class="recap__indice">À payer en liquide, au moment du retrait.</p>`;
 }
 
 function majRecap() {
@@ -193,6 +187,7 @@ function majRecap() {
   const { totalBuches, total } = totaux(etat.quantites, prixParId());
   $('#barre-nb').textContent = pluriel(totalBuches, 'bûche');
   $('#barre-montant').textContent = formatEuro(total);
+  $('[data-montant-retrait]').textContent = total > 0 ? ` (${formatEuro(total)})` : '';
   majBarreMobile();
 }
 
@@ -203,29 +198,24 @@ function majBarreMobile() {
   $('#barre-mobile').hidden = totalBuches === 0 || formulaireVisible || confirme || !commandesOuvertes();
 }
 
-/* ---------- retrait ---------- */
+/* ---------- retrait et dates ---------- */
 
 function majRetrait() {
-  const { totalBuches } = totaux(etat.quantites, {});
-  const possible = peutChoisirAutre(totalBuches, seuil());
-  $('#retrait-choix').hidden = !possible;
-  $('#retrait-simple').hidden = possible;
-  if (!possible) {
-    $('input[name="retrait"][value="standard"]').checked = true;
-  }
-  const autre = $('input[name="retrait"][value="autre"]').checked;
-  $('#retrait-autre').hidden = !(possible && autre);
+  $('#retrait-autre').hidden = !$('input[name="retrait"][value="autre"]').checked;
 }
 
-function preparerRetrait() {
-  $('#retrait-resume').textContent = `${CONFIG.retrait.resume}. ${CONFIG.retrait.conservation}`;
-  $('#retrait-indice').textContent = `À partir de ${seuil()} bûches, tu pourras demander une autre date ou un autre lieu.`;
+function preparerDates() {
   const dates = etat.serveur?.datesAutre;
   if (dates) {
     const champ = $('#champ-date');
     champ.min = dates.min;
     champ.max = dates.max;
     $('#aide-date').textContent = `Entre le ${dateFr(dates.min)} et le ${dateFr(dates.max)}.`;
+  }
+  // Le jour de clôture vient des Paramètres du tableur : la page suit s'il change.
+  if (etat.serveur?.cloture) {
+    const jour = jourFr(etat.serveur.cloture);
+    $$('[data-cloture-jour]').forEach((el) => (el.textContent = jour));
   }
 }
 
@@ -239,8 +229,6 @@ const CHAMP_ERREUR = {
   dateSouhaitee: '#champ-date',
   lieuSouhaite: '#champ-lieu',
   precisions: '#champ-precisions',
-  retrait: 'input[name="retrait"]',
-  paiement: 'input[name="paiement"]',
 };
 
 function effacerErreur(champ) {
@@ -248,7 +236,7 @@ function effacerErreur(champ) {
   const zone = $(`#erreur-${champ}`);
   if (zone) zone.hidden = true;
   const el = CHAMP_ERREUR[champ] && $(CHAMP_ERREUR[champ]);
-  if (el && el.type !== 'radio') el.removeAttribute('aria-invalid');
+  if (el) el.removeAttribute('aria-invalid');
 }
 
 function afficherErreurs(erreurs) {
@@ -263,7 +251,7 @@ function afficherErreurs(erreurs) {
     }
     const el = CHAMP_ERREUR[champ] && $(CHAMP_ERREUR[champ]);
     if (el) {
-      if (el.type !== 'radio') el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-invalid', 'true');
       premier ??= el;
     }
   }
@@ -287,8 +275,7 @@ function messageGlobal(html, { bouton } = {}) {
 function lireFormulaire() {
   const fd = new FormData($('#formulaire'));
   const val = (nom) => String(fd.get(nom) ?? '').trim();
-  const { totalBuches } = totaux(etat.quantites, {});
-  const retrait = retraitEffectif(val('retrait') || 'standard', totalBuches, seuil());
+  const retrait = val('retrait') === 'autre' ? 'autre' : 'standard';
   return {
     nom: val('nom'),
     telephone: val('telephone'),
@@ -299,7 +286,7 @@ function lireFormulaire() {
     dateSouhaitee: retrait === 'autre' ? val('dateSouhaitee') : '',
     lieuSouhaite: retrait === 'autre' ? val('lieuSouhaite') : '',
     precisions: retrait === 'autre' ? val('precisions') : '',
-    paiement: val('paiement'),
+    paiement: 'retrait', // toujours en liquide au retrait (envoyé pour rester compatible avec l'ancien script)
     site: String(fd.get('site') ?? ''),
     cle: etat.cle,
   };
@@ -322,10 +309,7 @@ async function envoyer(evenement) {
   messageEnvoi('');
 
   const donnees = lireFormulaire();
-  const erreurs = erreursFormulaire(donnees, {
-    seuilAutre: seuil(),
-    datesAutre: etat.serveur.datesAutre,
-  });
+  const erreurs = erreursFormulaire(donnees, { datesAutre: etat.serveur.datesAutre });
   const premier = afficherErreurs(erreurs);
   if (Object.keys(erreurs).length) {
     if (erreurs.buches) {
@@ -372,7 +356,6 @@ function traiterRefus(reponse) {
     }
     majTousFormats();
     majRecap();
-    majRetrait();
     messageGlobal(esc(reponse.message));
     $('#message-global').scrollIntoView({ block: 'center' });
     return;
@@ -404,22 +387,8 @@ function afficherConfirmation(r, donnees) {
   const retrait =
     r.retrait === 'autre'
       ? `<p>Tu as demandé le <strong>${esc(dateFr(r.dateSouhaitee))}</strong>, à&nbsp;: ${esc(r.lieuSouhaite)}.</p>
-         <p>Manon te recontactera pour confirmer la date et le lieu.</p>`
+         <p>${esc(TEXTE_VALIDATION_AUTRE)}</p>`
       : `<p>${esc(CONFIG.retrait.resume)}.</p><p>${esc(CONFIG.retrait.conservation)}</p>`;
-
-  const paiement = r.virement
-    ? `<dl class="virement">
-         <div><dt>IBAN</dt><dd>${esc(r.virement.iban)}</dd></div>
-         <div><dt>Bénéficiaire</dt><dd>${esc(r.virement.beneficiaire)}</dd></div>
-         <div><dt>Montant</dt><dd>${formatEuro(r.total)}</dd></div>
-         <div><dt>Communication</dt><dd>${esc(r.virement.communication)}</dd></div>
-       </dl>
-       ${
-         r.statut === 'À confirmer'
-           ? '<p>Merci d’attendre la confirmation de Manon pour la date et le lieu avant de faire le virement.</p>'
-           : ''
-       }`
-    : '<p>À régler au retrait.</p>';
 
   const section = $('#confirmation');
   section.innerHTML = `
@@ -429,7 +398,7 @@ function afficherConfirmation(r, donnees) {
       }</h2>
       <p class="confirmation__numero">Commande <strong>${esc(r.numero)}</strong></p>
       <p>Un récapitulatif a été envoyé à <strong>${esc(donnees.email)}</strong>. Pense à vérifier tes courriers indésirables.</p>
-      <p>Tu pourras encore la modifier ou l’annuler jusqu’au ${esc(dateHeureFr(etat.serveur.cloture))}, grâce au lien reçu par e-mail.</p>
+      <p>Pour modifier ou annuler ta commande, utilise le lien de cet e-mail, jusqu’au ${esc(dateHeureFr(etat.serveur.cloture))}.</p>
 
       <table class="confirmation__table">
         <caption class="visuellement-cache">Détail de la commande</caption>
@@ -437,11 +406,14 @@ function afficherConfirmation(r, donnees) {
         <tfoot><tr><th scope="row">${pluriel(r.totalBuches, 'bûche')}</th><td>${formatEuro(r.total)}</td></tr></tfoot>
       </table>
 
-      <h3>${r.retrait === 'autre' ? 'Retrait ou livraison demandé' : 'Retrait'}</h3>
+      <h3>${r.retrait === 'autre' ? 'Ta demande de retrait' : 'Retrait'}</h3>
       ${retrait}
 
-      <h3>${r.virement ? 'Paiement par virement' : 'Paiement'}</h3>
-      ${paiement}
+      <h3>Le jour du retrait</h3>
+      <ul class="pratique">
+        <li><strong>Paiement en liquide</strong>, au moment du retrait (${formatEuro(r.total)}).</li>
+        <li>${esc(TEXTE_TRANSPORT)}</li>
+      </ul>
 
       <p class="confirmation__suite"><button type="button" class="bouton bouton--contour" data-nouvelle>Passer une autre commande</button></p>
     </div>`;
@@ -464,11 +436,6 @@ function afficherAnnulation(numero) {
     <div class="confirmation__contenu">
       <h2 class="confirmation__titre" id="titre-confirmation">Ta commande <span class="numero">${esc(numero)}</span> est annulée</h2>
       <p>Un e-mail de confirmation a été envoyé à <strong>${esc(email)}</strong>.</p>
-      ${
-        etat.modification?.paye
-          ? '<p>Comme elle était déjà réglée, Manon reviendra vers toi pour le remboursement.</p>'
-          : ''
-      }
       <p class="confirmation__suite"><button type="button" class="bouton bouton--contour" data-nouvelle>Passer une nouvelle commande</button></p>
     </div>`;
   montrerEcranFinal(section);
@@ -504,8 +471,6 @@ function preremplir(c) {
     '#champ-precisions': c.precisions,
   };
   for (const [selecteur, valeur] of Object.entries(champs)) $(selecteur).value = valeur ?? '';
-  const paiement = $(`input[name="paiement"][value="${c.paiement}"]`);
-  if (paiement) paiement.checked = true;
   $(`input[name="retrait"][value="${c.retrait === 'autre' ? 'autre' : 'standard'}"]`).checked = true;
 }
 
@@ -519,12 +484,7 @@ function entrerEnModification(reponse) {
   bandeau.innerHTML = `
     <p class="bandeau-modif__titre">Tu modifies la commande ${esc(c.numero)}</p>
     <p>Change ce que tu veux puis clique sur « Enregistrer les modifications » en bas de page.
-       Tu peux aussi annuler la commande. C’est possible jusqu’au ${esc(dateHeureFr(reponse.cloture))}.</p>
-    ${
-      c.paye
-        ? '<p><strong>Cette commande est déjà réglée.</strong> Si le montant change ou si tu l’annules, Manon reviendra vers toi pour le complément ou le remboursement.</p>'
-        : ''
-    }`;
+       Tu peux aussi annuler la commande. C’est possible jusqu’au ${esc(dateHeureFr(reponse.cloture))}.</p>`;
   bandeau.hidden = false;
 
   $('#bouton-envoyer').textContent = TEXTE_BOUTON();
@@ -570,11 +530,68 @@ async function confirmerAnnulation() {
   oui.textContent = 'Oui, annuler la commande';
 }
 
+/* ---------- visionneuse photo ---------- */
+
+const versGrand = (chemin) => chemin.replace('images/', 'images/grand/');
+const IMAGES = CONFIG.buches.flatMap((b) => [
+  { src: versGrand(b.photo), alt: b.altPhoto, legende: `${b.nom} : la bûche` },
+  { src: versGrand(b.coupe), alt: b.altCoupe, legende: `${b.nom} : la coupe` },
+]);
+let indexVisionneuse = 0;
+
+function afficherImageVisionneuse() {
+  const image = IMAGES[indexVisionneuse];
+  const img = $('#visionneuse-image');
+  img.src = image.src;
+  img.alt = image.alt;
+  $('#visionneuse-legende').textContent = `${image.legende} (${indexVisionneuse + 1}/${IMAGES.length})`;
+}
+
+function ouvrirVisionneuse(index) {
+  indexVisionneuse = index;
+  afficherImageVisionneuse();
+  const dialogue = $('#visionneuse');
+  if (!dialogue.open) dialogue.showModal();
+}
+
+function naviguerVisionneuse(decalage) {
+  indexVisionneuse = (indexVisionneuse + decalage + IMAGES.length) % IMAGES.length;
+  afficherImageVisionneuse();
+}
+
+function brancherVisionneuse() {
+  const dialogue = $('#visionneuse');
+  $('#liste-buches').addEventListener('click', (e) => {
+    const bouton = e.target.closest('[data-agrandir]');
+    if (bouton) ouvrirVisionneuse(Number(bouton.dataset.agrandir));
+  });
+  dialogue.addEventListener('click', (e) => {
+    const action = e.target.closest('[data-visionneuse]')?.dataset.visionneuse;
+    if (action === 'fermer' || e.target === dialogue) dialogue.close();
+    else if (action === 'prec') naviguerVisionneuse(-1);
+    else if (action === 'suiv') naviguerVisionneuse(1);
+  });
+  dialogue.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') naviguerVisionneuse(-1);
+    if (e.key === 'ArrowRight') naviguerVisionneuse(1);
+  });
+  // Glisser le doigt vers la gauche ou la droite pour changer de photo sur téléphone.
+  let departX = null;
+  dialogue.addEventListener('touchstart', (e) => (departX = e.touches[0].clientX), { passive: true });
+  dialogue.addEventListener('touchend', (e) => {
+    if (departX === null) return;
+    const dx = e.changedTouches[0].clientX - departX;
+    if (Math.abs(dx) > 50) naviguerVisionneuse(dx < 0 ? 1 : -1);
+    departX = null;
+  });
+}
+
 /* ---------- états de la page ---------- */
 
 function appliquerFermeture() {
   document.body.classList.add('est-ferme');
-  $('.entete__intro').textContent = 'Pour Noël 2026, Manon prépare trois bûches maison, en format 4 ou 8 personnes. Les commandes sont closes pour cette année.';
+  $('#entete-intro').textContent =
+    'Pour Noël 2026, je prépare trois bûches maison, en format 5 ou 8 personnes. Les commandes sont closes pour cette année.';
   messageGlobal('Les commandes de bûches sont closes pour cette année. Merci&nbsp;!');
   majTousFormats();
   majBarreMobile();
@@ -611,7 +628,7 @@ async function demarrer() {
   }
 
   document.body.classList.remove('est-indisponible');
-  preparerRetrait();
+  preparerDates();
 
   const commande = etat.serveur.commande;
   if (commande && !etat.serveur.modifiable) {
@@ -669,6 +686,8 @@ function brancherEvenements() {
   $('#annulation-non').addEventListener('click', () => ouvrirAnnulation(false));
   $('#annulation-oui').addEventListener('click', confirmerAnnulation);
 
+  brancherVisionneuse();
+
   // La barre mobile se cache quand le formulaire est à l'écran, pour ne pas masquer le bouton d'envoi.
   new IntersectionObserver(
     (entrees) => {
@@ -688,7 +707,6 @@ if (contact) {
   $('#pied-contact').hidden = false;
 }
 rendreBuches();
-preparerRetrait();
 majRecap();
 majRetrait();
 brancherEvenements();
